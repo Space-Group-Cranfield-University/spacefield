@@ -3,9 +3,9 @@ function setupSpacefield()
 %
 %   setupSpacefield()
 %
-%   Adds every library folder under the spacefield root to the MATLAB
-%   path. Examples, example data, tests and verification scripts are not
-%   added. Call it once per MATLAB session, or from startup.m.
+%   Adds every library module under src/ and the shared utils/ folder
+%   to the MATLAB path. src/_depr (deprecated code), examples, example
+%   data, tests and verification scripts are not added. Call it once per MATLAB session, or from startup.m.
 %
 %   Errors with identifier spacefield:setup:missingFolder if a library
 %   folder is missing (for instance after a partial download).
@@ -13,7 +13,8 @@ function setupSpacefield()
 %   See also runSpacefieldTests.
 
     rootFolder = fileparts(mfilename("fullpath"));
-    libraryFolders = fullfile(rootFolder, spacefieldLibraryFolderNames());
+    libraryFolders = [fullfile(rootFolder, "src", spacefieldModuleNames()), ...
+        fullfile(rootFolder, "utils")];
 
     for k = 1:numel(libraryFolders)
         if ~isfolder(libraryFolders(k))
@@ -26,10 +27,9 @@ function setupSpacefield()
     addpath(strjoin(libraryFolders, pathsep));
 end
 
-function folderNames = spacefieldLibraryFolderNames()
-% Library folders, relative to the spacefield root.
+function folderNames = spacefieldModuleNames()
+% Library modules, relative to src/.
     folderNames = ["astronomy", "comms", "constellation", "coverage", ...
         "estimation", "frames", "import", "optics", "optimization", ...
-        "performance", "propagation", "radar", "simulation", "tasking", ...
-        "utils"];
+        "performance", "propagation", "radar", "simulation", "tasking"];
 end
