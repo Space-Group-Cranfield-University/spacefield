@@ -47,7 +47,7 @@ classdef PropagatorTest < matlab.unittest.TestCase
             sat.kep = [7000; 0; deg2rad(53); 0.3; 0; 1.2];
             sat.T = computeOrbitalPeriod(sat.kep(1), mu);
             timeVec = [0, 600, 3000];
-            sat = propagateConstellation(timeVec, sat);
+            sat = propagateConstellation(timeVec, sat, false);
             x0 = convertKepToCart(sat.kep, mu);
             for k = 1:numel(timeVec)
                 testCase.verifyEqual(sat.xMat(k, :)', stepKeplerian(x0, timeVec(k), mu), "AbsTol", 1e-6);
@@ -78,19 +78,11 @@ classdef PropagatorTest < matlab.unittest.TestCase
         end
     end
 
-    methods (Test, TestTags = {'KnownBug'})
-        function testSunDeclinationAtDecemberSolstice(testCase)
-            % Fails if the Sun declination a quarter year after the September equinox is not -23.4 deg.
-            % Known bug: [-1 0 0] is the September equinox; a quarter year
-            % later the Sun declination must be -23.4 deg (code gives +23.4).
-            d = propagateDirSun([0, 0.25 * 2*pi / testCase.C.OM_S], [-1; 0; 0]);
-            testCase.verifyEqual(asind(d(2, 3)), -23.4, "AbsTol", 1e-6);
-        end
-
+    methods (Test)
         function testConstellationJ2RaanPrecesses(testCase)
 
             % Fails if RAAN does not drift by the J2 secular rate times elapsed time.
-            % Known bug: RAAN must drift by getRaanRateJ2 * t.
+            % Regression test (fixed 2026-12-29): RAAN must drift by getRaanRateJ2 * t.
             sat.kep = [7000; 0; deg2rad(98); 0; 0; 0];
             sat.a = 7000; sat.in = sat.kep(3);
             sat.T = computeOrbitalPeriod(7000, testCase.C.MU_E);
@@ -104,12 +96,22 @@ classdef PropagatorTest < matlab.unittest.TestCase
         function testConstellationUsesGivenConstants(testCase)
 
             % Fails if a CONST passed in is not used.
-            % Known bug: CONST passed as 4th input is ignored (nargin < 5).
+            % Regression test (fixed 2026-12-29).
             C = testCase.C; C.MU_E = 2 * C.MU_E;
             sat.kep = [7000; 0; 0.5; 0; 0; 0];
             sat.T = computeOrbitalPeriod(7000, C.MU_E);
             sat = propagateConstellation(0, sat, false, C);
             testCase.verifyEqual(norm(sat.xMat(1, 4:6)), sqrt(C.MU_E / 7000), "RelTol", 1e-12);
+        end
+    end
+
+    methods (Test, TestTags = {'KnownBug'})
+        function testSunDeclinationAtDecemberSolstice(testCase)
+            % Fails if the Sun declination a quarter year after the September equinox is not -23.4 deg.
+            % Known bug: [-1 0 0] is the September equinox; a quarter year
+            % later the Sun declination must be -23.4 deg (code gives +23.4).
+            d = propagateDirSun([0, 0.25 * 2*pi / testCase.C.OM_S], [-1; 0; 0]);
+            testCase.verifyEqual(asind(d(2, 3)), -23.4, "AbsTol", 1e-6);
         end
     end
 end

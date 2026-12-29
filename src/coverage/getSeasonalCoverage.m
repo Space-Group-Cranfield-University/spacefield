@@ -10,15 +10,20 @@ function [meanCoverage, varCoverage, seasonalCoverageVec, timeVecSeason] = getSe
     end
     timeVecDailyWithinSeason = linspace(0, OBS(1).T, n_t_day_season);
     timeVecDailyWithinSeason = timeVecDailyWithinSeason(1:(end-1));
-    OBS_Season = propagateConstellation(timeVecSeason, OBS, 1);
-    OBS_Day = OBS_Season;
     dirSunMat = propagateDirSun(timeVecSeason, dirSun0);
     seasonalCoverageVec = zeros(1, size(timeVecSeason, 2));
+    CONST = initializeAstronomicalConstants();
     for j = 1:size(timeVecSeason, 2)
-        % Set initial day time to the j-th timestep of the season
+        % Start the day from the constellation at the j-th season time: RAAN
+        % drifted by J2, anomaly advanced (as propagateConstellation(..., true)).
+        % Before 2026-12-29 the seasonal state was written to .x0, which
+        % propagateConstellation does not read.
+        OBS_Day = OBS;
         for k = 1:size(OBS_Day, 2)
-            OBS_Day(k).x0 = OBS_Season(k).xMat(j, :)';
-            OBS_Day(k).xMat = [];
+            kep0 = OBS(k).kep(:);
+            OBS_Day(k).kep = kep0;
+            OBS_Day(k).kep(4) = kep0(4) + getRaanRateJ2(kep0, CONST) * timeVecSeason(j);
+            OBS_Day(k).kep(6) = kep0(6) + 2*pi * timeVecSeason(j) / OBS(k).T;
         end
         OBS_Day = propagateConstellation(timeVecDailyWithinSeason, OBS_Day);
         dailyCoverageVec = getDailyCoverage(timeVecDailyWithinSeason, OBS_Day, dirSunMat(j, :)', nFold);
