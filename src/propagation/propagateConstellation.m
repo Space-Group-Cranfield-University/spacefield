@@ -1,19 +1,34 @@
-% propagateConstellation propagates a given Walker constellation according
-% to Keplerian dynamics.
+function Constellation = propagateConstellation(timeVec, Constellation, includeJ2, CONST)
+% PROPAGATECONSTELLATION Propagate circular observer orbits over a time grid.
 %
-%   propagateConstellation(timeVec, Constellation, MU_E)
+%   Constellation = propagateConstellation(timeVec, Constellation) advances
+%   the true anomaly of each satellite at constant rate 2*pi/T (Keplerian).
+%   Constellation = propagateConstellation(timeVec, Constellation, includeJ2)
+%   adds a J2 RAAN correction when includeJ2 is true (see Known issues).
 %
 %   Inputs:
-%   - timeVec       : row vector containing the propagation timesteps [s].
-%   - Constellation : constellation structure (see InitialiseConstellation.m)
-%   - MU_E          : gravitational parameter central body (see InitialiseAstronomicalConstants.m)
+%     timeVec       - (1,N) times from the epoch of .kep [s]
+%     Constellation - (1,S) struct array with fields .kep (6,1) Keplerian
+%                     elements [km, -, rad x4] and .T orbital period [s];
+%                     the J2 branch also reads .a and .in
+%     includeJ2     - logical, default false
+%     CONST         - constants structure (see Known issues)
 %
 %   Outputs:
-%   - Constellation : updated constellation structure.
+%     Constellation - same struct array with field .xMat (N,6) ECI states
+%                     [km, km/s], one row per time step
 %
-%   NOTICE: ONLY works for circular (or quasi-circular) constellation orbits
-
-function Constellation = propagateConstellation(timeVec, Constellation, includeJ2, CONST)
+%   Assumptions:
+%     Circular (or quasi-circular) orbits: mean and true anomaly are
+%     advanced as if equal. States always start from .kep; a field .x0 is
+%     not read.
+%
+%   Known issues (see tests/README.md):
+%     The J2 branch applies one time step of RAAN drift at every step
+%     instead of the drift accumulated since the epoch, so RAAN does not
+%     precess. A CONST passed as fourth input is ignored (nargin < 5 test).
+%
+%   See also initializeWalkerConstellation, getRaanRateJ2, convertKepToCart.
     if nargin < 3
         includeJ2 = 1;
     end

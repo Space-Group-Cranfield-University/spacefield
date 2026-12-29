@@ -30,4 +30,7 @@ A test that reproduces an unfixed bug is tagged `KnownBug` and names the bug ID.
 | Test | Bug |
 |---|---|
 | `KeplerianConversionsTest/testCartToKepErrorsOnZeroRadius` | `convertCartToKep` returns zeros instead of an error on zero radius |
-| `KeplerianConversionsTest/testCartToKepWrapsAopForEquatorialOrbit` | `convertCartToKep` does not wrap the argument of perigee for equatorial orbits |
+| `KeplerianConversionsTest/testCartToKepWrapsAopForEquatorialOrbit` | `convertCartToKep` does not wrap the argument of perigee for equatorial orbits || `ForceModelTest/testIsaDensityIsSmallAt400Km` | N4: `getAtmosphericDensity` "ISA" and "USStandard" use altitude in km in formulas written for metres |
+| `PropagatorTest/testSunDeclinationAtDecemberSolstice` | N1: `propagateDirSun` obliquity rotation has the wrong sign (Sun declination mirrored) |
+| `PropagatorTest/testConstellationJ2RaanPrecesses` | N2: `propagateConstellation` J2 branch adds one step of RAAN drift instead of the accumulated drift |
+| `PropagatorTest/testConstellationUsesGivenConstants` | N5: `propagateConstellation` ignores a `CONST` passed as fourth input (`nargin < 5`) |

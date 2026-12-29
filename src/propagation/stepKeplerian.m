@@ -1,4 +1,24 @@
 function xNext = stepKeplerian(xPrev, deltaT, mu)
+% STEPKEPLERIAN Propagate an ECI state over deltaT with two-body dynamics.
+%
+%   xNext = stepKeplerian(xPrev, deltaT) converts to Keplerian elements,
+%   advances the mean anomaly by n*deltaT (wrapped to [0, 2 pi)), solves Kepler's equation and
+%   converts back.
+%   xNext = stepKeplerian(xPrev, deltaT, mu) uses the given mu.
+%
+%   Inputs:
+%     xPrev  - (6,1) ECI state [km, km/s], elliptical orbit
+%     deltaT - (1,1) time step [s] (negative values propagate backwards)
+%     mu     - (1,1) gravitational parameter [km^3/s^2]
+%
+%   Outputs:
+%     xNext  - (6,1) ECI state [km, km/s]
+%
+%   Accuracy:
+%     Round-trip conversion error about 1e-10 relative (see
+%     KeplerianConversionsTest). Used as the UKF process model.
+%
+%   See also convertCartToKep, convertKepToCart, convert_anomaly_M2E.
     if nargin < 3
         mu = initializeAstronomicalConstants().MU_E;
     end

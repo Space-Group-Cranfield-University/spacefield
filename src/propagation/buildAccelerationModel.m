@@ -1,4 +1,24 @@
 function a = buildAccelerationModel(Forces, CONST)
+% BUILDACCELERATIONMODEL Function handle for the total acceleration on a target.
+%
+%   a = buildAccelerationModel() returns two-body + J2 + drag (B = 0.01
+%   m^2/kg, NRLMSISE-00).
+%   a = buildAccelerationModel(Forces, CONST) builds the model from Forces.
+%
+%   Inputs:
+%     Forces - structure with fields
+%              .Model        - string array of perturbations to add to
+%                              two-body gravity: "J2", "atmospheric-drag"
+%                              (other values are silently ignored)
+%              .B            - ballistic coefficient [m^2/kg] (for drag)
+%              .densityModel - optional, default "NRLMSIS-00"
+%     CONST  - constants structure
+%
+%   Outputs:
+%     a      - function handle a(x): (6,1) ECI state [km, km/s] ->
+%              (3,1) ECI acceleration [km/s^2]
+%
+%   See also propagateTargetPopulation, getKeplerianAcceleration.
     if nargin < 2
         CONST = initializeAstronomicalConstants;
     end
