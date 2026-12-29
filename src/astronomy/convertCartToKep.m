@@ -1,26 +1,28 @@
-% ------------------------------------------------------------------------------
-%           Author: Antonio D'Anniballe
-%
-%                               function kep = convert_cart2kep(y, mu)
-%                                       Ver. 0.1
-%
-%           This function transforms a cartesian state vector into its
-%           corresponding keplerian elements.
-%   
-%   inputs:
-%           y       cartesian state vector as column vector [km] and [km/s]
-%           mu      gravitational parameter [km^3/s^2]
-%
-%   outputs:
-%           kep     keplerian state vector [km, -, rad, rad, rad, rad]
-%
-%   notes:
-%           This function needs further testing! Careful when using it with
-%           singular orbits. This function currently handles ONLY true
-%           anomaly. Mean and eccentric anomaly to be added.
-%
-
 function kep = convertCartToKep(y, mu)
+% CONVERTCARTTOKEP Keplerian elements from an ECI Cartesian state.
+%
+%   kep = convertCartToKep(y) uses the Earth's mu.
+%   kep = convertCartToKep(y, mu)
+%
+%   Inputs:
+%     y   - (6,1) ECI state [r km; v km/s]
+%     mu  - (1,1) gravitational parameter [km^3/s^2]
+%
+%   Outputs:
+%     kep - (6,1) [a km, e, i, RAAN, AoP, true anomaly rad]; angles in
+%           [0, 2 pi) except as noted below
+%
+%   Assumptions (singular orbits, thresholds 1e-15 on e and |N|):
+%     Circular: AoP = 0 and the anomaly is the argument of latitude.
+%     Equatorial: RAAN = 0 and AoP = longitude of perigee - true anomaly.
+%     Circular and equatorial: true longitude returned as anomaly.
+%     These cases print a message with disp.
+%
+%   Known issues (see tests/README.md):
+%     Zero radius or zero angular momentum returns zeros (with disp)
+%     instead of an error. equatorial AoP is not wrapped to [0, 2 pi).
+%
+%   See also convertKepToCart.
     if nargin < 2
         mu = initializeAstronomicalConstants().MU_E;
     end

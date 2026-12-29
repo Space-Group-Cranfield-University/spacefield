@@ -1,4 +1,32 @@
 function TRG = sampleTargetPopulationFromCelestrak(N_t, DATA, sizeFileName, dataFolder, MU, R)
+% SAMPLETARGETPOPULATIONFROMCELESTRAK Random targets from a SATCAT-like catalogue.
+%
+%   TRG = sampleTargetPopulationFromCelestrak(N_t, DATA, sizeFileName)
+%   TRG = sampleTargetPopulationFromCelestrak(N_t, DATA, sizeFileName, dataFolder, MU, R)
+%
+%   Draws N_t catalogue rows with replacement and builds orbits from their
+%   apogee, perigee and inclination, with RAAN, AoP and true anomaly uniform
+%   in [0, 2 pi); sizes are drawn from the size distribution file.
+%
+%   Inputs:
+%     N_t          - (1,1) number of targets
+%     DATA         - table with columns APOGEE, PERIGEE [km altitude] and
+%                    INCLINATION [deg]
+%     sizeFileName - size distribution file (see importSizeData)
+%     dataFolder   - folder of sizeFileName, default "data"
+%     MU, R        - gravitational parameter [km^3/s^2] and Earth radius
+%                    [km]; pass both or neither
+%
+%   Outputs:
+%     TRG - (1,N_t) struct array as initializeSingleTarget (plus D_t [m])
+%
+%   Assumptions:
+%     Altitudes are converted with R (default mean radius 6371 km),
+%     whereas SATCAT apogee/perigee refer to the equatorial radius. Needs
+%     the Statistics and Machine Learning Toolbox (randsample). Uses the
+%     global random stream.
+%
+%   See also sampleTargetPopulationFromDistribution, importSizeData.
     if nargin < 5
         MU = initialiseAstronomicalConstants().MU_E;
         R = initializeAstronomicalConstants().R_E;

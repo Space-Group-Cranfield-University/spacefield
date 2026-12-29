@@ -1,28 +1,33 @@
-% initialiseAstronomicalConstants Initialises useful constants.
-%
-%   Constants = initialiseAstronomicalConstants() returns a structure
-%   Constants containing the following fields (alphabetical order):
-%   .C              : Speed of light [m/s]
-%   .ECL            : Earth equator-ecliptic inclination [rad]
-%   .G_0            : Standard Earth gravity [m/s^2]
-%   .H_ATM          : Atmosphere scale height [m]
-%   .H_PLANCK       : Planck's constant [J*s]
-%   .H_SOLAR        : Solar constant [W/m^2]
-%   .J2             : Earth spherical harmonic degree 2 [-]
-%   .K_B            : Boltzmann's constant [J/K]
-%   .LAMBDA_VISIBLE : Average wavelength visible light [m]
-%   .M_S            : Apparent magnitude of the Sun [-]
-%   .MU_E           : Earth gravitational parameter [km^3/s^2]
-%   .NI_VISIBLE     : Average frequency visible light [Hz]
-%   .OM_E           : Earth spin rate [rad/s]
-%   .OM_S           : Earth revolution rate around the Sun [rad/s]
-%   .R_E            : Average Earth radius [km]
-%   .R_E_NORAD      : NORAD Earth radius [km]
-%   .R_S            : Average Sun-Earth distance / 1 Astronomical Unit [km]
-%   .RHO_NORAD      : NORAD atmospheric density [kg/(m^2*R_E_NORAD)]
-%   .RHO_0          : ISA air density at standard conditions [kg/m^3]
-
 function Constants = initializeAstronomicalConstants()
+% INITIALIZEASTRONOMICALCONSTANTS Structure of physical and astronomical constants.
+%
+%   CONST = initializeAstronomicalConstants() returns (alphabetical):
+%     C              speed of light [m/s]
+%     ECL            obliquity of the ecliptic, 23.4 deg [rad]
+%     G_0            standard gravity [m/s^2]
+%     H_ATM          atmosphere scale height [m]
+%     H_PLANCK       Planck constant [J s]
+%     H_SOLAR        solar constant [W/m^2]
+%     J2             Earth J2, 1.082e-3 [-]
+%     K_B            Boltzmann constant [J/K]
+%     LAMBDA_VISIBLE mean visible wavelength [m]
+%     M_S            apparent magnitude of the Sun [-]
+%     MU_E           Earth gravitational parameter [km^3/s^2]
+%     NI_VISIBLE     mean visible frequency [Hz]
+%     OM_E           Earth spin rate, 2 pi / (23 h 56 min) [rad/s]
+%     OM_S           Earth mean motion around the Sun [rad/s]
+%     R_E            mean Earth radius [km]
+%     R_E_NORAD      equatorial Earth radius used with J2 [km]
+%     R_S            Sun-Earth distance, 1 AU [km]
+%     RHO_NORAD      NORAD atmospheric density [kg/(m^2 R_E_NORAD)]
+%     RHO_0          sea-level density [kg/m^3]
+%
+%   Notes:
+%     Mixed units (km for orbital quantities, SI for physical constants).
+%     OM_E uses 86160 s instead of the sidereal day 86164.1 s
+%     (relative error 5e-5).
+%
+%   See also initialiseAstronomicalConstants.
 
     % Units are km, kg, s, rad. Bstar is 1/Re and has std value 0.0002
     Constants.C = 299792458; % speed of light [m/s]

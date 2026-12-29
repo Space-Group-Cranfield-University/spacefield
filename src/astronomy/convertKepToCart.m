@@ -1,16 +1,22 @@
-% convertKepToCart converts Keplerian parameters to cartesian coordinates.
+function cart = convertKepToCart(kep, mu)
+% CONVERTKEPTOCART ECI Cartesian state from Keplerian elements.
 %
+%   cart = convertKepToCart(kep) uses the Earth's mu.
 %   cart = convertKepToCart(kep, mu)
 %
 %   Inputs:
-%   - kep   : Keplerian parameters. [a, e, in, raan, aop, v]
-%   - mu    : gravitational parameter of the central body. [km^3/s^2]
+%     kep  - (6,1) or (1,6) [a km, e, i, RAAN, AoP, true anomaly rad],
+%            elliptical (0 <= e < 1)
+%     mu   - (1,1) gravitational parameter [km^3/s^2]
 %
 %   Outputs:
-%   - cart  : 6x1 vector containing cartesian coordinates (position and
-%           velocity).
-
-function cart = convertKepToCart(kep, mu)
+%     cart - (6,1) ECI state [r km; v km/s]
+%
+%   Accuracy:
+%     Round trip with convertCartToKep about 1e-10 relative
+%     (KeplerianConversionsTest).
+%
+%   See also convertCartToKep.
     if nargin < 2
         mu = initialiseAstronomicalConstants().MU_E;
     end

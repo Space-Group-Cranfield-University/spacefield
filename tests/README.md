@@ -32,3 +32,4 @@ A test that reproduces an unfixed bug is tagged `KnownBug` and names the bug ID.
 | `KeplerianConversionsTest/testCartToKepErrorsOnZeroRadius` | `convertCartToKep` returns zeros instead of an error on zero radius |
 | `KeplerianConversionsTest/testCartToKepWrapsAopForEquatorialOrbit` | `convertCartToKep` does not wrap the argument of perigee for equatorial orbits || `ForceModelTest/testIsaDensityIsSmallAt400Km` | N4: `getAtmosphericDensity` "ISA" and "USStandard" use altitude in km in formulas written for metres |
 | `PropagatorTest/testSunDeclinationAtDecemberSolstice` | N1: `propagateDirSun` obliquity rotation has the wrong sign (Sun declination mirrored) |
+| `AstronomyUtilitiesTest/testPeriodAcceptsVectorInput` | N9: `computeOrbitalPeriod` uses `a^1.5`, so vector input errors |

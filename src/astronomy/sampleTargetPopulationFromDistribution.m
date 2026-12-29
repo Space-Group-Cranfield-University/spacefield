@@ -1,10 +1,27 @@
 function rTrgAugmentedMat = sampleTargetPopulationFromDistribution(nTrg, fileNames, dataFolder, R_E)
-    % Samples nTrg targets from a given altitude / declination / size
-    % distribution. The function is not very modular because randsample()
-    % works better in vectorized form.
-    %
-    % Requires: Statistics and Machine Learrning Toolbox
-
+% SAMPLETARGETPOPULATIONFROMDISTRIBUTION Random target positions from altitude,
+% declination and size distributions.
+%
+%   rTrgAugmentedMat = sampleTargetPopulationFromDistribution(nTrg, fileNames)
+%   rTrgAugmentedMat = sampleTargetPopulationFromDistribution(nTrg, fileNames, dataFolder, R_E)
+%
+%   Inputs:
+%     nTrg       - (1,1) number of samples
+%     fileNames  - (1,3) string: altitude, declination and size
+%                  distribution files (see importAltitudeData etc.)
+%     dataFolder - default "data"
+%     R_E        - Earth radius [km], default 6371
+%
+%   Outputs:
+%     rTrgAugmentedMat - (nTrg,4) [x, y, z ECI km, diameter m]; right
+%                        ascension uniform in [0, 2 pi)
+%
+%   Assumptions:
+%     Needs the Statistics and Machine Learning Toolbox (randsample). Uses
+%     the global random stream. Used as the Monte Carlo target sample of the
+%     geometric coverage.
+%
+%   See also estimateGeometricCoverage, sampleTargetPopulationFromCelestrak.
     if nargin < 3
         dataFolder = 'data';
     end
