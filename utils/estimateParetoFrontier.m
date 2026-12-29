@@ -44,7 +44,7 @@ function [nSatParetoAugmented, coverageParetoAugmented] = estimateParetoFrontier
         end
     end
     nSatParetoAugmented = min(nSatPareto):max(nSatPareto);
-    coverageParetoAugmented = zeros(size(nSatVec));
+    coverageParetoAugmented = zeros(size(nSatParetoAugmented)); % was size(nSatVec)
     indexPareto = 1;
     for j = 1:size(nSatParetoAugmented, 2)
         nSat = nSatParetoAugmented(j);
