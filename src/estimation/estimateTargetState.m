@@ -1,5 +1,5 @@
 function TRG = estimateTargetState(deltaT, timestep, kTarget, TRG, y, h)
-    f = @(x) propagateKeplerian(x, deltaT);
+    f = @(x) stepKeplerian(x, deltaT);
     xPrev = TRG(kTarget).xMatEst(timestep - 1, :)';
     P_prev = TRG(kTarget).P(:, :, timestep - 1);
     if ~isempty(y)
