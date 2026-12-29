@@ -31,5 +31,3 @@ A test that reproduces an unfixed bug is tagged `KnownBug` and names the bug ID.
 |---|---|
 | `KeplerianConversionsTest/testCartToKepErrorsOnZeroRadius` | `convertCartToKep` returns zeros instead of an error on zero radius |
 | `KeplerianConversionsTest/testCartToKepWrapsAopForEquatorialOrbit` | `convertCartToKep` does not wrap the argument of perigee for equatorial orbits |
-| `KeplerianConversionsTest/testKeplerEquationResidualIsSmall` | `convert_anomaly_M2E` (fsolve) leaves residuals up to about 1e-6 rad |
-| `KeplerianConversionsTest/testTrueMeanTrueRoundTrip` | true → mean → true anomaly errors up to about 3e-4 rad at e = 0.9 |
