@@ -33,7 +33,7 @@ classdef SimulationTest < matlab.unittest.TestCase
                 propagateConstellation(testCase.timeVec, base));
             testCase.dirSunMat = propagateDirSun(testCase.timeVec, [1 0 0]');
             testCase.OPTIONS = struct("verbose", 0, "taskingStrategy", "random-greedy", "filterFlag", 1);
-            testCase.OPTIONS.TASKING_OPTIONS = getStandardGreedyOptions(20);
+            testCase.OPTIONS.TASKING_OPTIONS = getStandardGreedyOptions(1);
         end
     end
 

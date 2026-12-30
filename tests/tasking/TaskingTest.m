@@ -116,6 +116,50 @@ classdef TaskingTest < matlab.unittest.TestCase
             testCase.verifyEqual(nObserved, 1);
         end
 
+        function testVisibilityCountMatchesTargetByTargetReference(testCase)
+            % Fails if the count, the weights or the tagged targets differ
+            % from testing every target with isTargetVisibleToObserver_FOV,
+            % with exact and uncertain target positions, optical and radar.
+            timeVec = 0:60:120;
+            base = initializeWalkerConstellation();
+            sensors = {getReducedSensorParameters(deg2rad(160)), getReducedSensorParameters(deg2rad(160), "radar", "tracking")};
+            nSeen = 0;
+            for c = 1:40
+                rng(c);
+                OBS = setConstellationSensors(propagateConstellation(timeVec, base(mod(c, 20) + 1)), sensors{1 + mod(c, 2)});
+                OBS = setInitialPointingDirections(timeVec, OBS, [2*pi*rand; rand - 0.5]);
+                TRG = repmat(struct("xMat", zeros(3, 6), "D_t", 1), 1, 60);
+                for k = 1:60
+                    TRG(k).xMat(2, 1:3) = 1.05*OBS.xMat(2, 1:3) + 300*randn(1, 3);
+                end
+                options = getStandardGreedyOptions(mod(c, 3) == 0);
+                options.valueOfPreviouslyObserved = 3;
+                prev = rand(1, 60) > 0.5;
+                rng(c + 100);
+                [n, w, tagged, weights] = countTaskingVisibilityOverTargetPopulation(2, OBS, TRG, prev, testCase.dirSun, options);
+                rng(c + 100);
+                seen = false(1, 60);
+                rObs = OBS.xMat(2, 1:3)';
+                for k = 1:60
+                    rTrg = TRG(k).xMat(2, 1:3)';
+                    isUncertain = options.isTargetStateUncertain && mod(c, 2) == 0;
+                    if isUncertain
+                        rTrg = rTrg + randn(3, 1) * options.positionError;
+                    end
+                    seen(k) = ~(isUncertain && norm(rTrg - rObs) < options.positionError * OBS.SensorParameters.FOV) && ...
+                        isTargetVisibleToObserver_FOV(rTrg, rObs, getPointingDirectionInECI(OBS, 2), testCase.dirSun, 1, OBS.SensorParameters);
+                end
+                expected = double(seen(seen));
+                expected(prev(seen)) = 3;
+                testCase.verifyEqual(n, nnz(seen));
+                testCase.verifyEqual(w, sum(expected));
+                testCase.verifyEqual(tagged(:), find(seen)');
+                testCase.verifyEqual(weights(:), expected(:));
+                nSeen = nSeen + n;
+            end
+            testCase.verifyGreaterThan(nSeen, 100, "too few visible targets for a meaningful comparison");
+        end
+
         function testAnySensorOfAnObserverMakesTargetVisible(testCase)
             % Fails if, with two sensors on one observer, the target counts
             % as invisible because the last sensor does not see it (known

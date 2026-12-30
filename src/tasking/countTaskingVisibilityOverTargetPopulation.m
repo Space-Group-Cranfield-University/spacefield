@@ -34,46 +34,45 @@ function [nObservedTargets, nWeightedTargets, taggedTargets, targetWeights] = ..
 %     Until 2026-12-30 the one-sensor check used k before the target loop
 %     defined it (every call errored), and the 1 km rule
 %     compared the geocentric target distance, so it never applied.
+%     2026-12-30: field of view tested for all targets at once (same results).
 %
 %   See also taskSensorsRandomGreedySingleSensor, isTargetVisibleToObserver_FOV.
-    nObservedTargets = 0;
-    nWeightedTargets = 0;
-    taggedTargets = [];
-    targetWeights = [];
     if numel(OBS.SensorParameters) > 1
         error("spacefield:tasking:multipleSensors", ...
             "Tasking strategy supports only one sensor per satellite.")
     end
-    rObs = OBS.xMat(timestep, 1:3)';
-    for k = 1:size(TRG, 2)
-        % Pointing direction must be converted to ECI to work within
-        % visibility function.
-        dirPointing = getPointingDirectionInECI(OBS, timestep);
-        rTrg = TRG(k).xMat(timestep, 1:3)';
-        if OPTIONS.isTargetStateUncertain ...
-                && ~(OBS.SensorParameters.sensorType == "radar")
-            rTrg = rTrg + randn(3, 1) * OPTIONS.positionError;
-        end
-        if OPTIONS.isTargetStateUncertain...
-                && norm(rTrg - rObs) < OPTIONS.positionError * OBS.SensorParameters.FOV ...
-                && ~(OBS.SensorParameters.sensorType == "radar")
-            currTargetVisibility = 0;
-        else
-            currTargetVisibility = ...
-                isTargetVisibleToObserver_FOV...
-                (rTrg, rObs, ...
-                dirPointing, dirSun, TRG(k).D_t, ...
-                OBS.SensorParameters);
-        end
-        nObservedTargets = nObservedTargets + currTargetVisibility;
-        if prevObsTrgCrossVisibilityVec(k)
-            currTargetVisibility = ...
-                currTargetVisibility * OPTIONS.valueOfPreviouslyObserved;
-        end
-        if currTargetVisibility > 0
-            taggedTargets = [taggedTargets, k];
-            targetWeights = [targetWeights, currTargetVisibility];
-        end
-        nWeightedTargets = nWeightedTargets + currTargetVisibility;
+    SP = OBS.SensorParameters;
+    if ~isfield(SP, "pointingDirBody")
+        SP.pointingDirBody = [0 0]';
     end
+    isUncertain = OPTIONS.isTargetStateUncertain && ~(SP.sensorType == "radar");
+    nTrg = size(TRG, 2);
+    rObs = OBS.xMat(timestep, 1:3)';
+    rTrgMat = zeros(nTrg, 3);
+    for k = 1:nTrg
+        rTrgMat(k, :) = TRG(k).xMat(timestep, 1:3);
+    end
+    if isUncertain
+        rTrgMat = rTrgMat + randn(3, nTrg)' * OPTIONS.positionError;
+    end
+
+    % Field of view for all targets at once (as isWithinFOV); the other
+    % conditions only for the targets inside it.
+    boresight = getCompletePointingDirection(getPointingDirectionInECI(OBS, timestep), SP.pointingDirBody);
+    dr = rTrgMat - rObs';
+    distance = vecnorm(dr, 2, 2);
+    isVisible = acos(dr * boresight ./ distance) < SP.halfFOV;
+    if isUncertain
+        isVisible = isVisible & distance >= OPTIONS.positionError * SP.FOV;
+    end
+    for k = find(isVisible)'
+        isVisible(k) = isTargetVisibleToObserver_FOR(rTrgMat(k, :)', rObs, dirSun, TRG(k).D_t, SP);
+    end
+
+    weights = double(isVisible);
+    weights(isVisible & prevObsTrgCrossVisibilityVec(:) ~= 0) = OPTIONS.valueOfPreviouslyObserved;
+    nObservedTargets = nnz(isVisible);
+    nWeightedTargets = sum(weights);
+    taggedTargets = find(weights > 0)';
+    targetWeights = weights(taggedTargets)';
 end
