@@ -11,9 +11,16 @@ function [xNext, P_next] = stepUKF(deltaT, xPrev, P_prev, y, f, h, R, isScaled, 
 %     Until 2026-12-30 there was no R input: Pyy held only the spread of the
 %     predicted measurements plus a 1e-12 jitter, so measurements were
 %     treated as nearly exact.
-    if nargin < 8
-        isScaled = 1;
-        D = getStandardScaleMatrix;
+    arguments
+        deltaT
+        xPrev
+        P_prev
+        y
+        f
+        h
+        R
+        isScaled = 1
+        D = getStandardScaleMatrix
     end
     if ~isScaled
         D = eye(numel(xPrev));

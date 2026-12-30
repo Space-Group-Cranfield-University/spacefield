@@ -16,11 +16,11 @@ function S = computeOpticalSignal(P_t, tau, Q, CONST)
 %     S     - signal [electrons]
 %
 %   See also computeTransmittedPower, computeOpticalSNR.
-    if nargin < 4
-        CONST = initializeAstronomicalConstants;
-    end
-    if nargin < 3
-        Q = getStandardCamera().Q;
+    arguments
+        P_t
+        tau
+        Q = getStandardCamera().Q
+        CONST = initializeAstronomicalConstants()
     end
     h = CONST.H_PLANCK;
     ni = CONST.NI_VISIBLE;

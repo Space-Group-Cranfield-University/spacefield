@@ -24,11 +24,10 @@ function CAMERA = getStandardCamera(CONST)
 %     Pineau D, Felicetti L (2023) Acta Astronautica 210, 535-546.
 %
 %   See also getStarTracker, getSpaceBasedSSTsensor.
-    if nargin < 1
-        lambda = initializeAstronomicalConstants().LAMBDA_VISIBLE;
-    else
-        lambda = CONST.LAMBDA_VISIBLE;
+    arguments
+        CONST = initializeAstronomicalConstants()
     end
+    lambda = CONST.LAMBDA_VISIBLE;
     
     CAMERA.b = [0.05, 0.05]; % [m], sensor sizes b_1, b_2
     CAMERA.pixel_size = 12*1e-6; % [m], pixel size

@@ -19,13 +19,9 @@ function a = buildAccelerationModel(Forces, CONST)
 %              (3,1) ECI acceleration [km/s^2]
 %
 %   See also propagateTargetPopulation, getKeplerianAcceleration.
-    if nargin < 2
-        CONST = initializeAstronomicalConstants;
-    end
-    if nargin < 1
-        Forces.Model = ["J2", "atmospheric-drag"];
-        Forces.B = 0.01;
-        Forces.densityModel = "NRLMSIS-00";
+    arguments
+        Forces = struct("Model", ["J2", "atmospheric-drag"], "B", 0.01, "densityModel", "NRLMSIS-00")
+        CONST = initializeAstronomicalConstants()
     end
     if ~isfield(Forces, "densityModel")
         Forces.densityModel = "NRLMSIS-00";

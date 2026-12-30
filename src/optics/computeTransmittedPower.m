@@ -19,19 +19,17 @@ function P_t = computeTransmittedPower(A_t, deltaR, alpha, D, H, TRG_DATA)
 %     P_t      - received power [W]
 %
 %   See also computeMixedPhaseFunction, computeOpticalSignal.
-    if nargin < 6
-        Phi = computeMixedPhaseFunction(alpha);
-    else
-        Phi = computeMixedPhaseFunction(alpha, TRG_DATA);
+    arguments
+        A_t
+        deltaR
+        alpha
+        D = getStandardCamera().D
+        H = initializeAstronomicalConstants().H_SOLAR
+        TRG_DATA = getStandardTargetReflectivityData
     end
+    Phi = computeMixedPhaseFunction(alpha, TRG_DATA);
 
-    if nargin < 5
-        H = initializeAstronomicalConstants().H_SOLAR;
-    end
 
-    if nargin < 4
-        D = getStandardCamera().D;
-    end
 
     P_t = H * A_t * Phi * pi * D^2 / ( 4 * deltaR^2 );
 

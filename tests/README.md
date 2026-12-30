@@ -25,10 +25,4 @@ GitHub Actions runs `buildtool test` on every push and pull request (`.github/wo
 
 ## Known bugs
 
-A test that reproduces an unfixed bug is tagged `KnownBug` and names the bug ID. When the bug is fixed, the tag is removed in the same commit, so the test becomes a regression test.
-
-| Test | Bug |
-|---|---|
-| (none at present) | |
-
-Fixed bugs whose tests are now regression tests: S1, S3 (`convertCartToKep`), N1 (`propagateDirSun`), N4 (`getAtmosphericDensity`), N9 (`computeOrbitalPeriod`), N12–N30 (batch 2, see the docstring History notes).
+A test that reproduces an unfixed bug is tagged `KnownBug`. When the bug is fixed, the tag is removed in the same commit, so the test becomes a regression test. There are none at present.

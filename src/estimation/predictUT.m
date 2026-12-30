@@ -11,15 +11,23 @@ function [xPred, P_pred, X_pred, X_var] = ...
 %   History:
 %     Until 2026-12-30 Q was added unscaled to the scaled covariance, i.e.
 %     multiplied by about 7500^2 in position.
-    if nargin < 10
-        calledWithinFilter = 0;
+    arguments
+        deltaT
+        xPrev
+        P_prev
+        f
+        wMeanVec = []
+        wCovVec = []
+        filterParameters = []
+        isScaled = 1
+        D = getStandardScaleMatrix
+        calledWithinFilter = 0
     end
-    if nargin < 8
-        isScaled = 1;
-        D = getStandardScaleMatrix;
-    end
-    if nargin < 5
+    if isempty(wMeanVec)
         [wMeanVec, wCovVec, filterParameters] = getWeightsUKF(size(xPrev, 1));
+    elseif isempty(wCovVec) || isempty(filterParameters)
+        error("spacefield:estimation:incompleteWeights", ...
+            "Give wMeanVec, wCovVec and filterParameters together (see getWeightsUKF).");
     end
     if ~isScaled
         D = eye(numel(xPrev));

@@ -32,14 +32,10 @@ function [sigma_r, sigma_v, sigma_theta] = getRadarAccuracy(SNR, RadarParameters
 %     https://www.mathworks.com/help/radar/ug/measurement-accuracy-bias-and-resolution.html
 %
 %   See also getRadarMeasurementNoiseCovariance, computeRadarSNR.
-    if nargin < 3
-        CONST = initializeAstronomicalConstants;
-    end
-    if nargin < 2
-        RadarParameters = getStandardRadar("tracking");
-    end
-    if nargin < 1
-        SNR = 1;
+    arguments
+        SNR = 1
+        RadarParameters = getStandardRadar("tracking")
+        CONST = initializeAstronomicalConstants()
     end
     SNR = 10^(SNR / 10);
     theta_b = RadarParameters.theta_b;

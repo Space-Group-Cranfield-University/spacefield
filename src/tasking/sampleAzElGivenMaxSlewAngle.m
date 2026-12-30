@@ -25,11 +25,13 @@ function [deltaAzElMat, newAzElMat] = sampleAzElGivenMaxSlewAngle(prevAzEl, OPTI
 %     Until 2026-12-30 out-of-bound elevation steps were replaced by
 %     -+maxSlewAngle/2 with the azimuth step kept, which could exceed the
 %     slew limit by up to about 12% near a bound.
+    arguments
+        prevAzEl
+        OPTIONS
+        nSamples = OPTIONS.nSamples
+    end
     prevEl = prevAzEl(2);
     a = 1/sqrt(cos(prevEl));
-    if nargin < 3
-        nSamples = OPTIONS.nSamples;
-    end
     radiusSamples = OPTIONS.maxSlewAngle * sqrt(rand([1, nSamples]));
     thetaSamples = 2 * pi * rand([1,nSamples]);
     xSamples = radiusSamples .* cos(thetaSamples);

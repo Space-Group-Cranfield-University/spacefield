@@ -27,11 +27,13 @@ function [meanCoverage, varCoverage, dailyCoverageVec] = getDailyCoverage(timeVe
         nFold = 1
         nSamples = 1e4
     end
+    validateObservers(OBS, [], "SensorParameters");
     if ~isfield(OBS, "xMat") && OBS(1).SensorParameters.sensorType == "optical"
         OBS = propagateConstellation(timeVecDay, OBS);
     elseif ~isfield(OBS, "xMat") && OBS(1).SensorParameters.sensorType == "radar"
         OBS = propagateGroundNetwork(timeVecDay, OBS);
     end
+    validateObservers(OBS, size(timeVecDay, 2), "xMat");
     dailyCoverageVec = zeros(1, size(timeVecDay, 2));
     for k = 1:size(timeVecDay, 2)
         rObsMat = getConstellationPositionMatrix(OBS, k);

@@ -9,7 +9,15 @@ function OBS = taskSensorsRandomGreedy(timestep, OBS, TRG, prevObsTrgCrossVisibi
 %
 %   See also taskSensorsRandomGreedySingleSensor, taskSensorsRandomGreedyNetwork,
 %   getStandardGreedyOptions.
-    if nargin < 5 || isempty(OPTIONS)
+    arguments
+        timestep
+        OBS
+        TRG
+        prevObsTrgCrossVisibilityMat
+        dirSun
+        OPTIONS = []
+    end
+    if isempty(OPTIONS)
         OPTIONS = getStandardGreedyOptions;
     end
     

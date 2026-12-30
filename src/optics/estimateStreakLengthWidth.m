@@ -24,15 +24,15 @@ function [L_st, W_st] = estimateStreakLengthWidth(deltaR, v_t, tau, CAMERA, CONS
 %     which works; recorded as a failure on 2026-12-30 by mistake).
 %
 %   See also computeOpticalSNR.
-    if nargin < 5
-        lambda = initializeAstronomicalConstants().LAMBDA_VISIBLE;
-    else
-        lambda = CONST.LAMBDA_VISIBLE;
+    arguments
+        deltaR
+        v_t
+        tau
+        CAMERA = getStandardCamera
+        CONST = initializeAstronomicalConstants()
     end
+    lambda = CONST.LAMBDA_VISIBLE;
 
-    if nargin < 4
-        CAMERA = getStandardCamera;
-    end
     f = CAMERA.f;
     delta_p = CAMERA.pixel_size;
     F = CAMERA.F;

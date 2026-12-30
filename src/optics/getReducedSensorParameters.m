@@ -26,13 +26,12 @@ function SensorParameters = getReducedSensorParameters(FOV, sensorType, radarTyp
 %
 %   See also getStandardRadar, getStandardGreedyOptions,
 %   isTargetVisibleToObserver_FOR.
-    if nargin < 2
-        sensorType = "optical";
+    arguments
+        FOV = deg2rad(8.1)
+        sensorType = "optical"
+        radarType = ""
     end
-    if nargin < 1
-        FOV = deg2rad(8.1);
-    end
-    if sensorType == "radar" && nargin == 3
+    if sensorType == "radar" && radarType ~= ""
         SensorParameters = getStandardRadar(radarType);
     elseif sensorType == "radar"
         error("spacefield:optics:missingRadarType", ...

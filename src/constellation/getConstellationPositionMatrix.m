@@ -8,8 +8,12 @@ function rMat = getConstellationPositionMatrix(Constellation, timestep)
 %
 %   Outputs:
 %     rMat - (S,3) ECI positions [km]
+    arguments
+        Constellation
+        timestep = []
+    end
     rMat = zeros(size(Constellation, 2), 3);
-    if nargin < 2
+    if isempty(timestep)
         for k = 1:size(Constellation, 2)
             rMat(k, :) = Constellation(k).x0(1:3)';
         end

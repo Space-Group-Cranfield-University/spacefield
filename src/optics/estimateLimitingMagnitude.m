@@ -27,24 +27,16 @@ function V_lim = estimateLimitingMagnitude(CAMERA, tau, SNR_threshold, N, N_s)
 %     preallocated. Results are unchanged for the same random stream.
 %
 %   See also computeOpticalSNR, computeApparentMagnitude.
-    if nargin < 1
-        CAMERA = getStandardCamera();
-    end
-    if nargin < 4
-        N = 1e4;
-    end
-    if nargin < 5
-        N_s = 20;
+    arguments
+        CAMERA = getStandardCamera()
+        tau = CAMERA.tau
+        SNR_threshold = CAMERA.SNR_threshold
+        N = 1e4
+        N_s = 20
     end
     if N_s > N
         error("spacefield:optics:tooManySubsamples", ...
             "N_s (%d) must not exceed N (%d).", N_s, N);
-    end
-    if nargin < 3
-        SNR_threshold = CAMERA.SNR_threshold;
-    end
-    if nargin < 2
-        tau = CAMERA.tau;
     end
     deltaRvecExp = [5 7];
     D_tVecExp = [-2 -1];

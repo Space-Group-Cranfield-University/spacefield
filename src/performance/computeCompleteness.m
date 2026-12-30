@@ -17,25 +17,12 @@ function [completeness, completenessVec] = computeCompleteness(targetVisibilityM
 %   Notes:
 %     cVec is a cumulative sum (O(M N)); until 2026-12-30 it was recomputed
 %     from scratch at every step.
-    if nargin < 2
-        completenessFold = 1;
+    arguments
+        targetVisibilityMat
+        completenessFold = 1
     end
-    completeness = computeCompletenessAtFixedTimestep...
-        (targetVisibilityMat, completenessFold);
+    completeness = mean(targetVisibilityMat >= completenessFold, "all");
     nSteps = size(targetVisibilityMat, 2);
     completenessVec = cumsum(sum(targetVisibilityMat >= completenessFold, 1)) ./ ...
         (size(targetVisibilityMat, 1) * (1:nSteps));
-end
-
-function completeness = ...
-    computeCompletenessAtFixedTimestep(targetVisibilityMat, completenessFold, timestep)
-    if nargin < 2
-        completenessFold = 1;
-    end
-    if nargin < 3
-        timestep = size(targetVisibilityMat, 2);
-    end
-    completeness = ...
-        sum(sum(targetVisibilityMat(:, 1:timestep) >= completenessFold)) / ...
-        numel(targetVisibilityMat(:, 1:timestep));
 end

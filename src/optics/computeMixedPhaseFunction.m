@@ -24,8 +24,9 @@ function Phi = computeMixedPhaseFunction(alpha, TRG_DATA)
 %     which makes targets brighter (by 0.8 mag at alpha = 0, k_m = 0.25).
 %
 %   See also computeApparentMagnitude, computeTransmittedPower.
-    if nargin == 1
-        TRG_DATA = getStandardTargetReflectivityData;
+    arguments
+        alpha
+        TRG_DATA = getStandardTargetReflectivityData
     end
     % assert((alpha >= 0 && alpha <= pi), "Phase angle should be between 0 deg and 180 deg")
     rho     = TRG_DATA.rho_B;

@@ -23,23 +23,13 @@ function [raMat, decMat, visibilityCountMat] = getVisibilityGrid(rObsMat, dirSun
 %     visibilityCountMat - (N_radec, 2 N_radec) observer counts
 %
 %   See also countVisibilityFOR, plotVisibilityMap.
-    if nargin < 6
-        N_radec = 1e2;
-    end
-    if nargin < 5
-        h_trg = 800;
-    end
-    if nargin < 4
-        D_trg = 0.1;
-    end
-    if nargin < 3
-        SensorParameters = getReducedSensorParameters;
-    end
-    if nargin < 2
-        dirSun = [1 0 0]';
-    end
-    if nargin < 1
-        [~, rObsMat] = initializeWalkerConstellation;
+    arguments
+        rObsMat = getConstellationPositionMatrix(initializeWalkerConstellation)
+        dirSun = [1 0 0]'
+        SensorParameters = getReducedSensorParameters
+        D_trg = 0.1
+        h_trg = 800
+        N_radec = 1e2
     end
     R_e = 6371;
     N = N_radec;

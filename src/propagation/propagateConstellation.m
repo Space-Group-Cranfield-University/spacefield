@@ -36,6 +36,7 @@ function Constellation = propagateConstellation(timeVec, Constellation, includeJ
         includeJ2 = 1
         CONST = initializeAstronomicalConstants
     end
+    validateObservers(Constellation, [], ["kep", "T"]);
     if includeJ2
         Constellation = propagateConstellationJ2(timeVec, Constellation, CONST);
     else
@@ -56,8 +57,7 @@ function Constellation = propagateConstellationKeplerian(timeVec, Constellation,
 end
 
 function Constellation = propagateConstellationJ2(timeVec, Constellation, CONST)
-    % Mean-element propagation: RAAN
-    % drifts at the secular J2 rate and the true anomaly advances at 2*pi/T,
+    % Mean-element propagation: RAAN drifts at the secular J2 rate and the true anomaly advances at 2*pi/T,
     % both accumulated from the epoch of .kep.
     for iSat = 1:size(Constellation, 2)
         kep0 = Constellation(iSat).kep(:);

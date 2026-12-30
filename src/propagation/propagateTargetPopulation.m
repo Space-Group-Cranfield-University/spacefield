@@ -18,18 +18,15 @@ function TRG = propagateTargetPopulation(timeVec, TRG, Forces, CONST, Propagatio
 %                          states [km, km/s]
 %
 %   See also buildAccelerationModel, ode45.
-    if nargin < 5
-        PropagationOptions = odeset('RelTol',1e-10,'AbsTol',1e-10);
-    end
-    if nargin < 4
-        CONST = initializeAstronomicalConstants;
-    end
-    if nargin < 3
-        Forces.Model(1) = "J2";
-        Forces.Model(2) = "atmospheric-drag";
-        Forces.B = 0.01;
+    arguments
+        timeVec
+        TRG
+        Forces = struct("Model", ["J2", "atmospheric-drag"], "B", 0.01)
+        CONST = initializeAstronomicalConstants()
+        PropagationOptions = odeset('RelTol',1e-10,'AbsTol',1e-10)
     end
     
+    validateTargets(TRG, [], "x0");
     a = buildAccelerationModel(Forces, CONST);
     dynamicsFunction = @(x) [x(4:6, 1); a(x)];
     parfor k = 1:size(TRG, 2)

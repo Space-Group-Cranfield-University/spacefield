@@ -28,21 +28,11 @@ function [Constellation, rMat] = initializeWalkerConstellation(Parameters, Senso
 %
 %   See also sampleRandomConstellationParameters, propagateConstellation,
 %   setConstellationSensors.
-    if nargin < 1
-        Parameters.h = 400;
-        Parameters.nOrb = 5;
-        Parameters.nSatOrb = 4;
-        Parameters.in = deg2rad(75);
-        Parameters.F = 1;
-    end
-    if nargin < 2
-        SensorParameters = getReducedSensorParameters;
-    end
-    if nargin < 3
-        dirPointing = 0;
-    end
-    if nargin < 4
-        Constants = initializeAstronomicalConstants();
+    arguments
+        Parameters = struct("h", 400, "nOrb", 5, "nSatOrb", 4, "in", deg2rad(75), "F", 1)
+        SensorParameters = getReducedSensorParameters
+        dirPointing = 0
+        Constants = initializeAstronomicalConstants()
     end
 
     if ~isfield(Parameters, 'raan')

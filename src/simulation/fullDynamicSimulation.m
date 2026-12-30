@@ -5,7 +5,9 @@ function [RESULTS, TRG, OBS] = ...
 %   [RESULTS, TRG, OBS] = fullDynamicSimulation(timeVec, OBS, TRG, dirSunMat)
 %   tasks the sensors at every step after the first, computes the
 %   observer-target visibility, optionally runs the UKF on the targets and
-%   post-processes tracks and metrics.
+%   post-processes tracks and metrics. It combines simulateNetwork and
+%   computeSimulationMetrics and copies the results into RESULTS, TRG and
+%   OBS; new code can call those two functions directly.
 %   [...] = fullDynamicSimulation(..., OPTIONS) uses the given options
 %   (missing fields are taken from getStandardSimulationOptions).
 %
@@ -43,153 +45,50 @@ function [RESULTS, TRG, OBS] = ...
 %   internal tic/toc reset the caller's timer; OPTIONS.nStepAlert was
 %   always reset to 100.
 %
-%   See also taskSensors, fullObsTrgVisibilityTest, updateAllTargetStates,
+%   See also simulateNetwork, computeSimulationMetrics, taskSensors, fullObsTrgVisibilityTest, updateAllTargetStates,
 %   computeTrackQualityMetrics, computeNumberOfWellTrackedTargets.
-    if nargin < 5
-        OPTIONS = getStandardSimulationOptions;
+    arguments
+        timeVec
+        OBS
+        TRG
+        dirSunMat = []
+        OPTIONS = getStandardSimulationOptions
     end
-    if nargin < 4 || isempty(dirSunMat)
-        error("spacefield:simulation:missingSunDirection", ...
-            "dirSunMat (N,3) is required (see propagateDirSun).");
-    end
-    if ~isfield(OPTIONS, "verbose")
-        OPTIONS.verbose = getStandardSimulationOptions().verbose;
-    end
-    if ~isfield(OPTIONS, "taskingStrategy")
-        OPTIONS.taskingStrategy = ...
-            getStandardSimulationOptions().taskingStrategy;
-    end
-    if ~isfield(OPTIONS, "filterFlag")
-        OPTIONS.filterFlag = getStandardSimulationOptions().filterFlag;
-    end
-    if ~isfield(OPTIONS, "postProcessing")
-        OPTIONS.postProcessing = ...
-            getStandardSimulationOptions().postProcessing;
-    end
-    if ~isfield(OPTIONS, "getCoverage")
-        OPTIONS.getCoverage = getStandardSimulationOptions().getCoverage;
-    end
-    if ~isfield(OPTIONS, "maxOrbitalFraction")
-        OPTIONS.maxOrbitalFraction = ...
-            getStandardSimulationOptions().maxOrbitalFraction;
-    end
-    if ~isfield(OPTIONS, "minTrackLength")
-        OPTIONS.minTrackLength = ...
-            getStandardSimulationOptions().minTrackLength;
-    end
-    if ~isfield(OPTIONS, "TASKING_OPTIONS")
-        OPTIONS.TASKING_OPTIONS = getStandardGreedyOptions;
-    end
-    if ~isfield(OPTIONS, "nStepAlert")
-        OPTIONS.nStepAlert = 100;
+    OPTIONS = completeSimulationOptions(OPTIONS);
+    if OPTIONS.postProcessing && OPTIONS.getCoverage && ...
+            ~(isfield(OPTIONS, "timeVecCoverage") && isfield(OPTIONS, "dirSun0"))
+        error("spacefield:simulation:missingCoverageOptions", ...
+            "getCoverage needs OPTIONS.timeVecCoverage and OPTIONS.dirSun0.");
     end
 
-    deltaT = timeVec(2) - timeVec(1);
-    timer = tic;
-    sensorActivationMat = zeros(size(OBS, 2), size(timeVec, 2));
-    targetVisibilityMat = zeros(size(TRG, 2), size(timeVec, 2));
-    ObsTrgCrossVisibilityMat = zeros(size(OBS, 2), size(TRG, 2));
-    bestAvailableSensor = string(zeros(size(TRG, 2), size(timeVec, 2)));
-    for j = 1:size(timeVec, 2)
-        % Task sensor (this is the most computationally expensive step if
-        % using a complex tasking strategy). Step 1 keeps the initial pointing.
-        if j > 1
-            OBS = taskSensors...
-                (j, OBS, OPTIONS.taskingStrategy, TRG, ...
-                ObsTrgCrossVisibilityMat, dirSunMat(j, :)', ...
-                OPTIONS.TASKING_OPTIONS);
-        end
+    HISTORY = simulateNetwork(timeVec, OBS, TRG, dirSunMat, OPTIONS);
+    RESULTS.sensorActivationMat = HISTORY.sensorActivationMat;
+    RESULTS.targetVisibilityMat = HISTORY.targetVisibilityMat;
+    RESULTS.ObservationList = HISTORY.ObservationList;
+    OBS = copyFields(OBS, HISTORY.Pointing, ["pointingMat", "pointingAzElMat"]);
+    TRG = copyFields(TRG, HISTORY.Targets, ["xMatEst", "P"]);
 
-        % Compute which targets are visible to which observers.
-        ObsTrgCrossVisibilityMat    = fullObsTrgVisibilityTest...
-                                    (j, OBS, TRG, dirSunMat);
-        ObservationList(j).currentObservations = getCurrentObservations(ObsTrgCrossVisibilityMat);
-        sensorActivationMat(:, j)   = sum(ObsTrgCrossVisibilityMat, 2);
-        targetVisibilityMat(:, j)   = sum(ObsTrgCrossVisibilityMat', 2);
-        for k = 1:size(TRG, 2)
-            for i = 1:size(OBS, 2)
-                sensorType = OBS(i).SensorParameters.sensorType;
-                if ObsTrgCrossVisibilityMat(i, k) && sensorType == "radar"
-                    bestAvailableSensor(k, j) = sensorType;
-                    break
-                elseif ObsTrgCrossVisibilityMat(i, k) && sensorType == "optical"
-                    bestAvailableSensor(k, j) = sensorType;
-                end
-            end
-        end
-
-        % Apply Kalman filtering using the available measurements.
-        % Computationally expensive, therfore it is possible to disable
-        % if one does not want the estimated states and covariances but
-        % only metrics such as number of tracks, track length, and so
-        % on.
-        if OPTIONS.filterFlag && j > 1
-            TRG = updateAllTargetStates...
-                (j, deltaT, TRG, OBS, ObsTrgCrossVisibilityMat);
-        end
-
-        % Display step
-        if OPTIONS.verbose && ~mod(j, OPTIONS.nStepAlert)
-            disp("Current timestep: "+ string(j) + " / "+string(size(timeVec, 2))+", time elapsed [s]: "+toc(timer))
-        end
-    end
-    RESULTS.sensorActivationMat = sensorActivationMat; 
-    RESULTS.targetVisibilityMat = targetVisibilityMat;
-    RESULTS.ObservationList = ObservationList;
-    if OPTIONS.verbose
-        disp("Simulation complete, time [s]: "+toc(timer)+", current datetime: "+string(datetime))
-    end
     timer = tic;
     if OPTIONS.postProcessing
-        [TRG, ~, ~, ~, nTrackVec, ~, ~, allTrackLengths, allTbts] = ...
-            computeTrackQualityMetrics(TRG, targetVisibilityMat, deltaT);
-        [nTrackedTargets, nTrackedTargetsVec] = ...
-            computeNumberOfTargetsTrackedOnce(targetVisibilityMat);
-        [TRG, nWellTracked, nWellTrackedVec, isWellTrackedMat] = ...
-            computeNumberOfWellTrackedTargets...
-            (TRG, targetVisibilityMat, bestAvailableSensor, deltaT, OPTIONS.minTrackLength);
-        completeness = computeCompleteness(targetVisibilityMat);
-        RESULTS.nTrackVec = nTrackVec;
-        RESULTS.allTrackLengths = allTrackLengths;
-        RESULTS.allTbts = allTbts;
-        RESULTS.nTrackedTargets = nTrackedTargets;
-        RESULTS.nTrackedTargetsVec = nTrackedTargetsVec;
-        RESULTS.nWellTracked = nWellTracked;
-        RESULTS.nWellTrackedVec = nWellTrackedVec;
-        RESULTS.isWellTrackedMat = isWellTrackedMat;
-        RESULTS.completeness = completeness;
-        if OPTIONS.getCoverage
-            if ~isfield(OPTIONS, "timeVecCoverage") || ~isfield(OPTIONS, "dirSun0")
-                error("spacefield:simulation:missingCoverageOptions", ...
-                    "getCoverage needs OPTIONS.timeVecCoverage and OPTIONS.dirSun0.");
-            end
-            [~, ~, dailyCoverageVec] = ...
-                getDailyCoverage(OPTIONS.timeVecCoverage, OBS, OPTIONS.dirSun0);
-            RESULTS.dailyCoverageVec = dailyCoverageVec;
+        METRICS = computeSimulationMetrics(HISTORY, OPTIONS.minTrackLength);
+        [TRG.track] = METRICS.tracks{:};
+        METRICS = rmfield(METRICS, "tracks");
+        for name = string(fieldnames(METRICS))'
+            RESULTS.(name) = METRICS.(name);
         end
-        if OPTIONS.filterFlag
-            [~, estimationErrorMat, ~, normalizedEstimationErrorVec] = ...
-                computeEstimationError(timeVec, TRG);
-            [meanEstimationErrorUnderTracking, ...
-                meanEstimationErrorUnderTrackingVec, ...
-                medianEstimationErrorUnderTracking, ...
-                medianEstimationErrorUnderTrackingVec] = ...
-                computeEstimationErrorUnderTracking...
-                (estimationErrorMat, targetVisibilityMat);
-            RESULTS.estimationErrorMat = estimationErrorMat;
-            RESULTS.normalizedEstimationErrorVec = ...
-                normalizedEstimationErrorVec;
-            RESULTS.meanEstimationErrorUnderTrackingVec = ...
-                meanEstimationErrorUnderTrackingVec;
-            RESULTS.meanEstimationErrorUnderTracking = ...
-                meanEstimationErrorUnderTracking;
-            RESULTS.medianEstimationErrorUnderTrackingVec = ...
-                medianEstimationErrorUnderTrackingVec;
-            RESULTS.medianEstimationErrorUnderTracking = ...
-                medianEstimationErrorUnderTracking;
+        if OPTIONS.getCoverage
+            [~, ~, RESULTS.dailyCoverageVec] = ...
+                getDailyCoverage(OPTIONS.timeVecCoverage, OBS, OPTIONS.dirSun0);
         end
     end
     if OPTIONS.verbose
-        disp("Post-processing complete, time [s]: "+toc(timer))
+        disp("Post-processing complete, time [s]: " + toc(timer))
+    end
+end
+
+function S = copyFields(S, Source, names)
+% Copy the fields that Source has into the struct array S.
+    for name = names(isfield(Source, names))
+        [S.(name)] = Source.(name);
     end
 end

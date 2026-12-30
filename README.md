@@ -14,6 +14,18 @@ The example folder also contains the scripts necessary to replicate the 2025 con
 3. Open MATLAB and select the local folder as the main path of the workspace.
 4. Add the path to MATLAB, for instance using <kbd>addpath(genpath("spacefield-main"))</kbd> at the beginning of your script.
 
+# Simulating a network
+Call <kbd>setupSpacefield</kbd> once, then:
+
+| Step | Functions |
+|---|---|
+| Observers | <kbd>initializeWalkerConstellation</kbd> and <kbd>propagateConstellation</kbd>, or <kbd>initializeGroundNetwork</kbd> and <kbd>propagateGroundNetwork</kbd>; <kbd>setInitialPointingDirections</kbd> |
+| Targets | <kbd>initializeSingleTarget</kbd> or <kbd>sampleTargetPopulationFromCelestrak</kbd>; <kbd>propagateTargetPopulation</kbd>; <kbd>initializeAllTargetStateEstimates</kbd> to run the filter |
+| Simulation | <kbd>HISTORY = simulateNetwork(timeVec, OBS, TRG, dirSunMat, OPTIONS)</kbd>: visibility, pointing and estimates at every step |
+| Metrics | <kbd>METRICS = computeSimulationMetrics(HISTORY)</kbd>: tracks, completeness, estimation errors |
+
+The fields of the observer and target structs are listed in the help of <kbd>validateObservers</kbd> and <kbd>validateTargets</kbd>. <kbd>fullDynamicSimulation</kbd> runs both steps in one call.
+
 # Citing the library
 
 ## Bibtex
