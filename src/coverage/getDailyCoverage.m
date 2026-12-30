@@ -1,4 +1,25 @@
 function [meanCoverage, varCoverage, dailyCoverageVec] = getDailyCoverage(timeVecDay, OBS, dirSun, nFold, nSamples)
+% GETDAILYCOVERAGE Coverage over a time grid (one orbit or one day).
+%
+%   [meanCoverage, varCoverage, dailyCoverageVec] = getDailyCoverage(timeVecDay, OBS)
+%   [...] = getDailyCoverage(timeVecDay, OBS, dirSun, nFold, nSamples)
+%
+%   Propagates OBS if it has no .xMat (propagateConstellation for optical
+%   sensors, propagateGroundNetwork for radar) and computes
+%   estimateGeometricCoverage at every step with a fixed Sun direction.
+%
+%   Inputs:
+%     timeVecDay - (1,N) times [s]
+%     OBS        - observers with .SensorParameters (and .xMat (N,6))
+%     dirSun     - (3,1) unit Sun direction, default [-1 0 0]'
+%     nFold      - n-fold coverage, default 1
+%     nSamples   - Monte Carlo targets per step, default 1e4
+%
+%   Outputs:
+%     meanCoverage, varCoverage - mean and variance over the steps
+%     dailyCoverageVec          - (1,N) coverage per step
+%
+%   See also estimateGeometricCoverage, getSeasonalCoverage.
     if nargin < 4
         nFold = 1;
     end

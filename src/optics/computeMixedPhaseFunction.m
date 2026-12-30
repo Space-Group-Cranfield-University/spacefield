@@ -1,27 +1,29 @@
 function Phi = computeMixedPhaseFunction(alpha, TRG_DATA)
-    % INPUTS:   
-    %   - alpha     : Phase angle 
-    %   - TRG_DATA  : Target reflectivity properties
-    % OUTPUTS:
-    %   - Phi       : Value of the phase function at Phi(phi)
-    % REQUIREMENTS:
-    %   - [ 0 <= alpha <= pi ]
-    %
-    %   Phi = computeMixedPhaseFunction(alpha, TRG_DATA)
-    %   Phi = computeMixedPhaseFunction(alpha)
-    %
-    % Computes the phase function of the target as observed from an optical
-    % observer with phase angle phi. TRG_DATA is a data structure 
-    % containing the reflectivity and mixing coefficient of the target. You
-    % can initialize such data using the 
-    % getStandardTargetReflectivityData() function. The model used is a 
-    % mixed diffuse / specular one. The model is valid (on average) for 
-    % anthropogenic space objects. If TRG_DATA is not supplied, the
-    % function calls getStandardTargetReflectivityData().
-    %
-    % References:
-    %   - 
-    
+% COMPUTEMIXEDPHASEFUNCTION Mixed diffuse/specular sphere phase function.
+%
+%   Phi = computeMixedPhaseFunction(alpha) uses the standard reflectivity
+%   data (getStandardTargetReflectivityData).
+%   Phi = computeMixedPhaseFunction(alpha, TRG_DATA)
+%
+%   Phi = rho_B [ k_m 2/(3 pi^2) ((pi - alpha) cos(alpha) + sin(alpha))
+%                 + (1 - k_m)/4 ]
+%   (mixed diffuse-specular sphere). The model is meant to
+%   hold on average for man-made space objects.
+%
+%   Inputs:
+%     alpha    - phase angle [rad], 0 <= alpha <= pi (not checked; array
+%                allowed)
+%     TRG_DATA - struct with rho_B (Bond albedo) and k_m (diffuse fraction)
+%
+%   Outputs:
+%     Phi      - phase function value
+%
+%   Known issues:
+%     To check against Hejduk (2011): the usual specular-sphere term is
+%     (1 - k_m)/(4 pi); here it is (1 - k_m)/4,
+%     which makes targets brighter (by 0.8 mag at alpha = 0, k_m = 0.25).
+%
+%   See also computeApparentMagnitude, computeTransmittedPower.
     if nargin == 1
         TRG_DATA = getStandardTargetReflectivityData;
     end

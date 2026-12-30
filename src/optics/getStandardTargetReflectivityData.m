@@ -1,34 +1,24 @@
 function TRG_DATA = getStandardTargetReflectivityData()
-    % getStandardTargetReflectivityData() gets standard space object 
-    % reflectivity data.
-    %
-    % SYNTAX:
-    %   TRG_DATA = getStandardTargetReflectivityData()
-    %
-    % INPUTS:
-    %   - None
-    % OUTPUTS:
-    %   - TRG_DATA  : Data structure containing target reflectivity data
-    %       > TRG_DATA.rho_B    : Bond albedo
-    %       > TRG_DATA.k_m      : Diffuse / specular mixing coefficient
-    %
-    % Gets standard space object reflectivity data in a data structure with 
-    % fields:
-    %   .rho_B  : Bond albedo, assumed to be 0.2
-    %   .k_m    : Diffuse / specular mixing coefficient, assumed to be 0.25
-    %
-    % Note: a low k_m means an almost perfect specular reflection
-    %
-    % References:
-    %   - Clemens SD. On-Orbit Resident Space Object (RSO) Detection Using
-    %   Commercial Grade Star Trackers; 2019
-    %   - Spiller D, Magionami E, Schiattarella V, Curti F, Facchinetti C, 
-    %   Ansalone L, et al. On-orbit recognition of resident space objects 
-    %   by using star trackers. Acta Astronautica. 2020 Dec;177:478-96
-    %
-    % Written by: Antonio D'Anniballe
-    % © Cranfield University, 2026
-
+% GETSTANDARDTARGETREFLECTIVITYDATA Standard reflectivity of a space object.
+%
+%   TRG_DATA = getStandardTargetReflectivityData()
+%
+%   Outputs:
+%     TRG_DATA - struct with
+%                rho_B - Bond albedo, 0.2
+%                k_m   - diffuse/specular mixing coefficient, 0.25 (low k_m
+%                        means almost purely specular reflection)
+%
+%   References:
+%     Clemens SD (2019) On-orbit resident space object (RSO) detection
+%     using commercial grade star trackers.
+%     Spiller D et al. (2020) On-orbit recognition of resident space
+%     objects by using star trackers. Acta Astronautica 177, 478-496.
+%
+%   Written by: Antonio D'Anniballe
+%   (c) Cranfield University, 2026
+%
+%   See also computeMixedPhaseFunction.
     TRG_DATA.rho_B = 0.2; % Target reflectivity (Bond albedo)
     TRG_DATA.k_m = 0.25; % Diffuse / specular mixing coefficient
 end

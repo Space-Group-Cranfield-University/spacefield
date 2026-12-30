@@ -1,19 +1,14 @@
-% isWithinRange checks whether a target is within the visibility range of
-% an observer.
+function flag = isWithinRange(rObs, rTrg, deltaR)
+% ISWITHINRANGE True if a target is within a given range of an observer.
 %
 %   flag = isWithinRange(rObs, rTrg, deltaR)
 %
 %   Inputs:
-%   - rObs      : displacement vector of the observer.
-%   - rTrg      : displacement vector of the target object.
-%   - deltaR    : visibility range of sensor.
+%     rObs, rTrg - (3,1) positions [km]
+%     deltaR     - sensor range [km]
 %
 %   Outputs:
-%   - flag      : true if the target is within range, false otherwise.
-
-
-function flag = isWithinRange(rObs, rTrg, deltaR)
-
+%     flag       - true if |rObs - rTrg| <= deltaR
     flag = norm(rObs - rTrg) <= deltaR;
 
 end

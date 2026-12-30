@@ -1,20 +1,30 @@
-% isBlinded checks whether an observer is blinded by the Sun, i.e. whether
-% the target is not reflecting sunlight back to the observer due to their
-% relative geometry. If the observer is behind the target with respect to
-% the Sun, it cannot receive the light that is reflected from the target,
-% and therefore it cannot detect the target.
+function flag = isScatteringWeak(rObs, rTrg, dirSun, A_t, SensorParameters, isCrossSection)
+% ISSCATTERINGWEAK True if the target signal is below the sensor threshold.
 %
-%   flag = isBlinded(rObs, rTrg, dirSun)
+%   flag = isScatteringWeak(rObs, rTrg, dirSun, D_t, SensorParameters)
+%   flag = isScatteringWeak(rObs, rTrg, dirSun, A_t, SensorParameters, true)
+%
+%   Optical: apparent magnitude above SensorParameters.V_lim, with the phase
+%   angle between the Sun direction and the target-to-observer direction.
+%   Radar: computeRadarSNR below SensorParameters.minSNR.
 %
 %   Inputs:
-%   - rObs      : displacement vector of the observer.
-%   - rTrg      : displacement vector of the target object.
-%   - dirSun    : unit vector pointing towards the Sun.
+%     rObs, rTrg       - (3,1) ECI positions [km]
+%     dirSun           - (3,1) unit Sun direction (ECI)
+%     D_t              - target size [m]; the cross-section is D_t^2 (a
+%                        square, not pi D_t^2 / 4)
+%     SensorParameters - struct with sensorType and V_lim or minSNR
+%     isCrossSection   - true if the fourth input is the cross-section
+%                        A_t [m^2], default false
 %
 %   Outputs:
-%   - flag      : true if the observer is blinded, false otherwise.
-
-function flag = isScatteringWeak(rObs, rTrg, dirSun, A_t, SensorParameters, isCrossSection)
+%     flag             - true if the target is too faint
+%
+%   History:
+%     2026-12-30: an unknown sensorType raises an error (the output was
+%     left unassigned).
+%
+%   See also computeApparentMagnitude, computeRadarSNR.
     if nargin < 6
         isCrossSection = 0;
     end
@@ -33,5 +43,8 @@ function flag = isScatteringWeak(rObs, rTrg, dirSun, A_t, SensorParameters, isCr
     elseif SensorParameters.sensorType == "radar"
         SNR = computeRadarSNR(deltaR * 1e3, D_t, SensorParameters);
         flag = (SNR < SensorParameters.minSNR);
+    else
+        error("spacefield:coverage:unknownSensorType", ...
+            "Unknown sensorType ""%s"" (expected ""optical"" or ""radar"").", SensorParameters.sensorType);
     end
 end

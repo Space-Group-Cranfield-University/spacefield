@@ -1,15 +1,30 @@
 function [L_st, W_st] = estimateStreakLengthWidth(deltaR, v_t, tau, CAMERA, CONST)
-    % Estimates the number of pixels covered by the streak produced by a
-    % space target over a camera field-of-view. deltaR is the relative
-    % distance in m, v_t is the apparent tangential velocity in m/s, and 
-    % tau is the exposure time in s. The outpur lengths are in pixel units.
-    %
-    % [L_st, W_st] = estimateStreakLengthWidth(deltaR, v_t, tau, CAMERA, CONST)
-    % [L_st, W_st] = estimateStreakLengthWidth(deltaR, v_t, tau, CAMERA)
-    % [L_st, W_st] = estimateStreakLengthWidth(deltaR, v_t, tau)
-    
+% ESTIMATESTREAKLENGTHWIDTH Streak length and width on the detector [pixels].
+%
+%   [L_st, W_st] = estimateStreakLengthWidth(deltaR, v_t, tau) uses
+%   getStandardCamera and the default constants.
+%   [L_st, W_st] = estimateStreakLengthWidth(deltaR, v_t, tau, CAMERA, CONST)
+%
+%   L_st = ceil(f v_t tau / (pixel_size deltaR)) and
+%   W_st = ceil(2.44 lambda F / pixel_size) (Airy disc diameter).
+%
+%   Inputs:
+%     deltaR - observer-target distance [m]
+%     v_t    - apparent tangential velocity [m/s]
+%     tau    - exposure time [s]
+%     CAMERA - struct with f [m], pixel_size [m], F (focal ratio)
+%     CONST  - constants (LAMBDA_VISIBLE [m])
+%
+%   Outputs:
+%     L_st, W_st - streak length and width [pixels]
+%
+%   History:
+%     2026-12-30: the default-constants call used an undefined name
+%     (initialiseAstronomicalConstants) and failed.
+%
+%   See also computeOpticalSNR.
     if nargin < 5
-        lambda = initialiseAstronomicalConstants().LAMBDA_VISIBLE;
+        lambda = initializeAstronomicalConstants().LAMBDA_VISIBLE;
     else
         lambda = CONST.LAMBDA_VISIBLE;
     end

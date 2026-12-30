@@ -1,6 +1,31 @@
 function f = plotMeanVisibilityMap...
     (timeVec, OBS, dirSun, h_trg, D_trg, SensorParameters, ...
     plotGroundTracksFlag, N_radec, n_t_ground_track)
+% PLOTMEANVISIBILITYMAP Mean visibility count on a RA-Dec grid over time.
+%
+%   f = plotMeanVisibilityMap(timeVec, OBS) averages getVisibilityGrid over
+%   the propagated time steps of OBS.
+%   f = plotMeanVisibilityMap(timeVec, OBS, dirSun, h_trg, D_trg,
+%   SensorParameters, plotGroundTracksFlag, N_radec, n_t_ground_track)
+%
+%   timeVec may be a struct with fields Season and Day: the constellation is
+%   then propagated over Day from each Season time with the Sun direction
+%   of that season. Ground networks (OBS(k).GND) are averaged over the
+%   networks instead.
+%
+%   Inputs:
+%     timeVec  - (1,N) times [s] (OBS already propagated) or struct
+%     OBS      - observers
+%     dirSun   - (3,1) unit Sun direction, default [-1 0 0]'
+%     h_trg    - target altitude [km], default 800
+%     D_trg    - target size [m], default 1
+%     others   - SensorParameters, ground-track flag (default 0), grid size
+%                (default 200), ground-track samples (default 50)
+%
+%   Outputs:
+%     f        - figure handle
+%
+%   See also getVisibilityGrid, plotVisibilityMap.
     if nargin < 9
         n_t_ground_track = 50;
     end

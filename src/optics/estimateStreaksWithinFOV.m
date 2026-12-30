@@ -1,9 +1,36 @@
 function N = estimateStreaksWithinFOV(CAMERA, tau, D_1, D_2, FOV, v_t, deltaRmax)
-    % Estimates the number of streaks falling within the FOV over the
-    % observation exposure time tau for objects of sizes between D_1 and 
-    % D_2. Valid for sizes > 1 mm and < 10 m. Assumes average
-    % target-observer relative velocity parallel to the FOV plane is 9.5
-    % km/s if not supplied.
+% ESTIMATESTREAKSWITHINFOV Expected number of streaks in the FOV per exposure.
+%
+%   N = estimateStreaksWithinFOV(CAMERA, tau) for target sizes 1 cm-10 m.
+%   N = estimateStreaksWithinFOV(CAMERA, tau, D_1, D_2, FOV, v_t, deltaRmax)
+%
+%   A cumulative flux proportional to 1/D (1e-6/D) and
+%   the maximum observable range from the limiting magnitude (phase angle
+%   0) give the number of objects crossing the field of view during one
+%   exposure. Valid for sizes between 1 mm and 10 m. Stochastic through
+%   estimateLimitingMagnitude.
+%
+%   Inputs:
+%     CAMERA    - camera struct
+%     tau       - exposure time [s] (array allowed)
+%     D_1, D_2  - size range [m], defaults 1e-2 and 10
+%     FOV       - field of view [rad], default CAMERA.FOV_eq
+%     v_t       - relative velocity parallel to the FOV plane [m/s],
+%                 default 9500
+%     deltaRmax - maximum range [m], default 4.2e7
+%
+%   Outputs:
+%     N         - expected number of streaks per exposure
+%
+%   Known issues:
+%     The limiting magnitude uses CAMERA.SNR_threshold, not a threshold
+%     chosen by the caller.
+%
+%   History:
+%     2026-12-30: D_1 and D_2 defaults are set separately (giving D_1
+%     without D_2 used to fail).
+%
+%   See also estimateLimitingMagnitude.
     if nargin < 7
         deltaRmax = 42000000;
     end
@@ -13,9 +40,11 @@ function N = estimateStreaksWithinFOV(CAMERA, tau, D_1, D_2, FOV, v_t, deltaRmax
     if nargin < 5
         FOV = CAMERA.FOV_eq;
     end
+    if nargin < 4
+        D_2 = 10;
+    end
     if nargin < 3
         D_1 = 1e-2;
-        D_2 = 10;
     end
     
     V_lim = estimateLimitingMagnitude(CAMERA, tau);

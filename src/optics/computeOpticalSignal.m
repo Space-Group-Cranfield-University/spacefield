@@ -1,11 +1,21 @@
 function S = computeOpticalSignal(P_t, tau, Q, CONST)
-    % Computes optical signal. P_t is the transmitted power, tau is the
-    % exposure time.
-    %
-    %   S = computeOpticalSignal(P_t, tau, Q, CONST)
-    %   S = computeOpticalSignal(P_t, tau, Q)
-    %   S = computeOpticalSignal(P_t, tau)
-    
+% COMPUTEOPTICALSIGNAL Photo-electrons collected during one exposure.
+%
+%   S = computeOpticalSignal(P_t, tau) uses getStandardCamera().Q.
+%   S = computeOpticalSignal(P_t, tau, Q, CONST)
+%
+%   S = P_t tau Q / (h nu), with nu the mean visible frequency.
+%
+%   Inputs:
+%     P_t   - power received at the aperture [W]
+%     tau   - exposure time [s]
+%     Q     - quantum efficiency
+%     CONST - constants (H_PLANCK, NI_VISIBLE)
+%
+%   Outputs:
+%     S     - signal [electrons]
+%
+%   See also computeTransmittedPower, computeOpticalSNR.
     if nargin < 4
         CONST = initializeAstronomicalConstants;
     end

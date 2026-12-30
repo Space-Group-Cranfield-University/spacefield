@@ -1,18 +1,19 @@
-% isEclipsed checks whether a given target object is shadowed by a
-% central body (for instance, the Earth), i.e. is in eclipse condition.
+function flag = isEclipsed(rTrg, dirSun, R)
+% ISECLIPSED True if a point is in the Earth's cylindrical shadow.
 %
+%   flag = isEclipsed(rTrg, dirSun) uses R = 6471 km.
 %   flag = isEclipsed(rTrg, dirSun, R)
 %
 %   Inputs:
-%   - rTrg      : displacement vector of the target object.
-%   - dirSun    : unit vector pointing towards the Sun.
-%   - R         : radius of central body plus atmospheric height.
+%     rTrg   - (3,1) ECI position [km]
+%     dirSun - (3,1) unit Sun direction (ECI)
+%     R      - Earth radius plus atmosphere height [km]
 %
 %   Outputs:
-%   - flag      : true if the target is eclipsed, false otherwise.
-
-
-function flag = isEclipsed(rTrg, dirSun, R)
+%     flag   - true if behind the terminator plane and inside the shadow
+%              cylinder of radius R
+%
+%   See also isSunExcluded, isTargetVisibleToObserver_FOR.
     if nargin < 3
         R = 6471;
     end

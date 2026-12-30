@@ -1,9 +1,22 @@
 function V = computeApparentMagnitude(deltaR, A_t, alpha, TRG_DATA)
-    % Computes apparent magnitude of a given target.
-    %
-    % V = computeApparentMagnitude(deltaR, A_t, alpha, TRG_DATA)
-    % V = computeApparentMagnitude(deltaR, A_t, alpha)
-    % V = computeApparentMagnitude(deltaR, A_t)
+% COMPUTEAPPARENTMAGNITUDE Apparent visual magnitude of a sunlit target.
+%
+%   V = computeApparentMagnitude(deltaR, A_t) uses phase angle 0.
+%   V = computeApparentMagnitude(deltaR, A_t, alpha, TRG_DATA)
+%
+%   V = -26.74 - 2.5 log10(A_t Phi(alpha)) + 5 log10(deltaR), with -26.74
+%   the apparent magnitude of the Sun and Phi the mixed phase function.
+%
+%   Inputs:
+%     deltaR   - observer-target distance [m] (array allowed)
+%     A_t      - target cross-section [m^2]
+%     alpha    - phase angle [rad], default 0
+%     TRG_DATA - reflectivity data (getStandardTargetReflectivityData)
+%
+%   Outputs:
+%     V        - apparent magnitude
+%
+%   See also computeMixedPhaseFunction, isScatteringWeak.
     if nargin < 4
         TRG_DATA = getStandardTargetReflectivityData;
     end

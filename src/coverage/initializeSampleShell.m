@@ -1,24 +1,25 @@
-% initialiseSampleShell samples uniformly from a shell, i.e. a volume
-% contained between two spheres sharing the same centre. The collection of 
-% point can be used for Monte Carlo (MC) integration. The sample points are
-% identified by their cartesian coordinates.
+function rSample = initializeSampleShell(Options)
+% INITIALIZESAMPLESHELL Uniform random points in a spherical shell or a ring.
 %
-%   rSample = initialiseSampleShell(Options)
+%   rSample = initializeSampleShell(Options) samples points uniformly in
+%   the volume between two concentric spheres (or the area between two
+%   circles), for Monte Carlo integration.
 %
 %   Inputs:
-%   -   Options : structure containing the following fields:
-%       .R_1    : lower radius of the shell (0 in the case of a sphere)
-%       .R_2    : higher radius of the shell
-%       .N      : number of Monte Carlo points
-%       .dim    : dimension. If it is "2D", then the sampling is
-%               generated over a two-dimensional ring instead of a 3D
-%               shell.
+%     Options - struct with
+%               R_1 - inner radius (0 for a full sphere)
+%               R_2 - outer radius
+%               N   - number of points
+%               dim - "3D" (default) or "2D" (ring)
 %
 %   Outputs:
-%   -   rSample : generated points in Cartesian coordinates
-
-function rSample = initialiseSampleShell(Options)
-
+%     rSample - (N,3) or (N,2) Cartesian coordinates
+%
+%   History:
+%     2026-12-30: the function line said initialiseSampleShell (file
+%     name initializeSampleShell); renamed to match the file.
+%
+%   See also integrateMonteCarlo.
     if isfield(Options, "dim") == 0
         Options.dim = "3D";
     end

@@ -1,4 +1,25 @@
 function f = plotVisibilityMap(OBS, dirSun, h_trg, D_trg, SensorParameters, rObsMat, N_radec, n_t)
+% PLOTVISIBILITYMAP Visibility count on a RA-Dec grid at one instant.
+%
+%   f = plotVisibilityMap() uses the default Walker constellation.
+%   f = plotVisibilityMap(OBS, dirSun, h_trg, D_trg, SensorParameters,
+%   rObsMat, N_radec, n_t)
+%
+%   Optical sensors also get the ground tracks over one orbit (n_t
+%   samples).
+%
+%   Inputs:
+%     OBS     - observers
+%     dirSun  - (3,1) unit Sun direction, default [-1 0 0]'
+%     h_trg   - target altitude [km], default 800
+%     D_trg   - target size [m], default 1
+%     rObsMat - (S,3) observer positions, default the initial positions
+%     N_radec - grid size, default 200
+%
+%   Outputs:
+%     f       - figure handle
+%
+%   See also getVisibilityGrid, plotMeanVisibilityMap.
     if nargin < 8
         n_t = 50;
     end

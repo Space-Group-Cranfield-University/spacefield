@@ -1,15 +1,23 @@
 function CAMERA = getSpaceBasedSSTsensor(sensorName)
-
-    % Function to generate space-based SST sensor parameters.
-    % Assumes square FOV.
-    % Based on:
-    % 
-    %   - Ackermann M. et al., 2015, A SYSTEMATIC EXAMINATION OF 
-    %   GROUND-BASED AND SPACE-BASED APPROACHES TO OPTICAL DETECTION AND 
-    %   TRACKING OF SATELLITES
-    %   Available from: 
-    %   https://www.spacesymposium.org/wp-content/uploads/2017/10/M.Ackermann_31st_Space_Symposium_Tech_Track_paper.pdf
-   
+% GETSPACEBASEDSSTSENSOR Camera parameters of space-based SST sensors.
+%
+%   CAMERA = getSpaceBasedSSTsensor() SBSS-like sensor (0.3 m aperture,
+%   sqrt(8) deg square FOV).
+%   CAMERA = getSpaceBasedSSTsensor("Sapphire") Sapphire-like sensor
+%   (0.15 m aperture, 1.4 deg FOV).
+%
+%   Square FOV assumed; the focal length follows from the detector size and
+%   FOV. Fields as in getStarTracker (D, pixel_size, pixel_resolution, FOV,
+%   halfFOV, FOV_eq, halfFOV_eq, f, F, Q, R_N_sq, I_dark, C, K, tau,
+%   saturation_threshold, SNR_threshold, std_* [rad]).
+%
+%   Reference:
+%     Ackermann M et al. (2015) A systematic examination of ground-based
+%     and space-based approaches to optical detection and tracking of
+%     satellites. 31st Space Symposium.
+%     https://www.spacesymposium.org/wp-content/uploads/2017/10/M.Ackermann_31st_Space_Symposium_Tech_Track_paper.pdf
+%
+%   See also getStandardCamera, getStarTracker.
     if nargin < 1
         sensorName = "";
     end

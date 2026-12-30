@@ -1,26 +1,25 @@
-% initialiseConstellation initialises a Walker-type constellation.
+function Constellation = initializeLowBudgetConstellation(Parameters, Constants)
+% INITIALIZELOWBUDGETCONSTELLATION Walker-like constellation with fewer satellites per plane.
 %
-%   Constellation = initialiseLowBudgetConstellation(Parameters, Constants)
+%   Constellation = initializeLowBudgetConstellation(Parameters, Constants)
 %
 %   Inputs:
-%   - Parameters    : structure containing the following fields:
-%     .nOrb         : number of constellation orbits.
-%     .nSatOrb      : number of satellites per orbit in Walker equivalent constellation.
-%     .nSatOrbActual: number of actual satellites per orbit
-%     .h            : constellation altitude.
-%     .in           : constellation inclination.
-%     .raan         : right ascension of first constellation orbit.
-%     .dtheta       : phase angle between successive constellation orbits.
-%   - Constants     : structure containing astronomical constants.
+%     Parameters - struct with nOrb (planes), nSatOrb (satellites per plane
+%                  of the equivalent Walker constellation), nSatOrbActual
+%                  (satellites actually flown per plane), h [km], in, raan
+%                  (first plane) and dtheta (phase between planes) [rad]
+%     Constants  - constants (R_E, MU_E); required
 %
 %   Outputs:
-%   - Constellation : vector of structures containing satellite
-%                   information. The initial state of satellite k of the
-%                   constellation can be found in Constellation(k).x0.
-
-function Constellation = initializeLowBudgetConstellation(Parameters, Constants)
-    
-    % Extract parameters
+%     Constellation - (1, nOrb nSatOrbActual) structs with a, e = 1e-6, in,
+%                     raan, aop, v, kep and x0 (ECI)
+%
+%   Known issues:
+%     Not called anywhere; no .T or .SensorParameters (unlike
+%     initializeWalkerConstellation); the anomaly uses the global satellite
+%     index. Candidate for src/_depr (user decision).
+%
+%   See also initializeWalkerConstellation.
     nOrb = Parameters.nOrb;
     nSatOrb = Parameters.nSatOrb;
     h = Parameters.h;

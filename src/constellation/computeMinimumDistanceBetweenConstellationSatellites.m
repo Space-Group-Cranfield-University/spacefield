@@ -1,5 +1,16 @@
 function [minConstellationDistanceMat, taggedSatMat] = ...
     computeMinimumDistanceBetweenConstellationSatellites(OBS)
+% COMPUTEMINIMUMDISTANCEBETWEENCONSTELLATIONSATELLITES Nearest-neighbour distance over time.
+%
+%   [minDistMat, taggedSatMat] = computeMinimumDistanceBetweenConstellationSatellites(OBS)
+%
+%   Inputs:
+%     OBS          - (1,S) propagated observers with .xMat (N,6) [km]
+%
+%   Outputs:
+%     minDistMat   - (N,S) distance from each satellite to its nearest
+%                    neighbour [km] (1e5 if S = 1)
+%     taggedSatMat - (N,S) index of that neighbour
     minConstellationDistanceMat = 1e5*ones(size(OBS(1).xMat, 1), size(OBS, 2));
     taggedSatMat = 1e5*ones(size(OBS(1).xMat, 1), size(OBS, 2));
     for k = 1:size(OBS, 2)

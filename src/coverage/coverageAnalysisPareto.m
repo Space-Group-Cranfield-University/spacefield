@@ -1,4 +1,31 @@
 function RESULTS = coverageAnalysisPareto(nConstellations, nFold, nSatBounds, inBounds, hBounds, excludeSingleOrbits, n_t_season, n_t_day)
+% COVERAGEANALYSISPARETO Coverage of random Walker constellations and Pareto front.
+%
+%   RESULTS = coverageAnalysisPareto(nConstellations) samples
+%   nConstellations Walker constellations (sampleRandomConstellationParameters)
+%   and computes their seasonal coverage (getSeasonalCoverage, starting
+%   from dirSun0 = [-1 0 0]').
+%   RESULTS = coverageAnalysisPareto(nConstellations, nFold, nSatBounds,
+%   inBounds, hBounds, excludeSingleOrbits, n_t_season, n_t_day)
+%
+%   Uses parfor. Defaults: nFold 1, nSatBounds [2 100], inBounds
+%   [60 90] deg, hBounds 460 km, excludeSingleOrbits 1, n_t_season 4,
+%   n_t_day 3 (2 samples per orbit, see getSeasonalCoverage).
+%
+%   Outputs:
+%     RESULTS - struct: nSat, in [deg], h [km], coverage and stdCoverage
+%               (numel(nFold), nConstellations), nFold, and with a single
+%               nFold the Pareto front nSatPareto, coveragePareto
+%
+%   Notes:
+%     dirSun0 = [-1 0 0] is the September equinox, [1 0 0] the March one.
+%     The seasonal mean over equally spaced seasons does not depend on it.
+%
+%   History:
+%     2026-12-30: the progress timer uses timer = tic / toc(timer)
+%     (plain toc on parfor workers has no matching tic).
+%
+%   See also getSeasonalCoverage, estimateParetoFrontier.
     if nargin < 8
         n_t_day = 3;
     end
@@ -27,7 +54,7 @@ function RESULTS = coverageAnalysisPareto(nConstellations, nFold, nSatBounds, in
     sizeNFold = max(size(nFold));
     coverage = zeros(sizeNFold, nConstellations);
     stdCoverage = zeros(sizeNFold, nConstellations);
-    tic
+    timer = tic;
     parfor k = 1:nConstellations
         Parameters = sampleRandomConstellationParameters(nSatBounds, inBounds, hBounds, excludeSingleOrbits);
         OBS = initializeWalkerConstellation(Parameters);
@@ -38,7 +65,7 @@ function RESULTS = coverageAnalysisPareto(nConstellations, nFold, nSatBounds, in
             [coverage(j, k), varCoverage] = getSeasonalCoverage(OBS, dirSun0, n_t_season, n_t_day, nFold(j));
             stdCoverage(j, k) = sqrt(varCoverage);
         end
-        currentTime = toc;
+        currentTime = toc(timer);
         if ~mod(k, 20)
             disp(string(k)+" / "+string(nConstellations)+", time elapsed [s]: "+string(currentTime))
         end

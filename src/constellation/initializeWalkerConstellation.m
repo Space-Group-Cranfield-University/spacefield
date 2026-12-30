@@ -1,23 +1,33 @@
-% initialiseConstellation initialises a Walker-type constellation.
+function [Constellation, rMat] = initializeWalkerConstellation(Parameters, SensorParameters, dirPointing, Constants)
+% INITIALIZEWALKERCONSTELLATION Walker delta constellation with sensors.
 %
-%   Constellation = initialiseConstellation(Parameters, Constants)
+%   [Constellation, rMat] = initializeWalkerConstellation() 5 planes x 4
+%   satellites, 400 km, 75 deg, F = 1.
+%   [Constellation, rMat] = initializeWalkerConstellation(Parameters,
+%   SensorParameters, dirPointing, Constants)
+%
+%   Plane j has RAAN raan + 2 pi (j-1)/nOrb; satellite k of plane j has
+%   argument of latitude 2 pi (k-1)/nSatOrb + 2 pi F (j-1)/(nOrb nSatOrb).
+%   Near-circular orbits (e = 1e-4, AoP = 1e-3 rad) avoid the singular
+%   cases of the Keplerian conversions.
 %
 %   Inputs:
-%   - Parameters    : structure containing the following fields:
-%     .nOrb         : number of constellation orbits.
-%     .nSatOrb      : number of satellites per orbit.
-%     .h            : constellation altitude.
-%     .in           : constellation inclination.
-%     .raan         : right ascension of first constellation orbit.
-%     .F            : phase angle between successive constellation orbits.
-%   - Constants     : structure containing astronomical constants.
+%     Parameters       - struct with nOrb, nSatOrb, h [km], in [rad], F
+%                        (Walker phasing, 0..nOrb-1), optional raan [rad]
+%     SensorParameters - copied to every satellite
+%                        (getReducedSensorParameters)
+%     dirPointing      - initial pointing passed to
+%                        setInitialPointingDirections, default 0
+%     Constants        - constants (R_E, MU_E)
 %
 %   Outputs:
-%   - Constellation : vector of structures containing satellite
-%                   information. The initial state of satellite k of the
-%                   constellation can be found in Constellation(k).x0.
-
-function [Constellation, rMat] = initializeWalkerConstellation(Parameters, SensorParameters, dirPointing, Constants)
+%     Constellation - (1, nOrb nSatOrb) structs with a, T, e, in, raan, aop,
+%                     v, kep, x0 (ECI [km, km/s]), SensorParameters and
+%                     pointing fields
+%     rMat          - (S,3) initial positions [km]
+%
+%   See also sampleRandomConstellationParameters, propagateConstellation,
+%   setConstellationSensors.
     if nargin < 1
         Parameters.h = 400;
         Parameters.nOrb = 5;

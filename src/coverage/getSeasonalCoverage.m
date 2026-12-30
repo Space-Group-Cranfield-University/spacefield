@@ -1,4 +1,35 @@
 function [meanCoverage, varCoverage, seasonalCoverageVec, timeVecSeason] = getSeasonalCoverage(OBS, dirSun0, n_t_season, n_t_day_season, nFold)
+% GETSEASONALCOVERAGE Coverage averaged over seasons and over one orbit.
+%
+%   [meanCoverage, varCoverage, seasonalCoverageVec, timeVecSeason] = ...
+%       getSeasonalCoverage(OBS, dirSun0, n_t_season)
+%   [...] = getSeasonalCoverage(OBS, dirSun0, n_t_season, n_t_day_season, nFold)
+%
+%   For n_t_season equally spaced times over 365 days, the constellation is
+%   advanced to that time (J2 RAAN drift and mean anomaly), propagated over
+%   one orbital period and its coverage averaged (getDailyCoverage) with the
+%   Sun direction of that season (propagateDirSun).
+%
+%   Inputs:
+%     OBS            - observers (initializeWalkerConstellation), with .kep
+%                      and .T
+%     dirSun0        - (3,1) Sun direction at t = 0
+%     n_t_season     - number of seasons sampled
+%     n_t_day_season - linspace points over one orbit, default 5; the last
+%                      (equal to the first) is dropped, so n_t_day_season - 1
+%                      samples are used
+%     nFold          - n-fold coverage, default 1
+%
+%   Outputs:
+%     meanCoverage, varCoverage - mean and variance over the seasons
+%     seasonalCoverageVec       - (1,n_t_season) mean coverage per season
+%     timeVecSeason             - (1,n_t_season) season times [s]
+%
+%   Known issues:
+%     n_t_day_season - 1 samples per orbit (n_t_day = 3 in
+%     coverageAnalysisPareto gives 2).
+%
+%   See also getDailyCoverage, propagateDirSun, coverageAnalysisPareto.
     yearInSeconds = 365*86400;
     timeVecSeason = linspace(0, yearInSeconds, n_t_season + 1);
     timeVecSeason = timeVecSeason(1:(end-1));

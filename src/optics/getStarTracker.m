@@ -1,17 +1,23 @@
 function CAMERA = getStarTracker(starTracker)
-
-    % Function to generate Star Tracker sensor parameters.
-    % Assumes square FOV.
-    % Based on AD-1 Star Tracker (Mars Bureau) from:
-    % 
-    %   - SD. On-Orbit Resident Space Object (RSO) Detection Using 
-    %   Commercial Grade Star Trackers; 2019. 
-    %   Available from: http://hdl.handle.net/10315/36799
-    %   - Filho et al., 2023, Satellite Star Tracker Breadboard with Space 
-    %   Debris Detection Capability for LEO
-    %   Available from: 
-    %   https://iopscience.iop.org/article/10.1088/1742-6596/2526/1/012119
-    
+% GETSTARTRACKER Camera parameters of a star tracker used for RSO detection.
+%
+%   CAMERA = getStarTracker() AD-1 star tracker (Mars Bureau) as in Clemens
+%   (2019).
+%   CAMERA = getStarTracker("Filho") breadboard of Filho et al. (2023).
+%
+%   Square FOV assumed. Fields: D, f, F, pixel_size, pixel_resolution, b,
+%   FOV, halfFOV, FOV_eq, halfFOV_eq [rad], Q, R_N_sq, I_dark, C, K, tau,
+%   saturation_threshold, SNR_threshold, std_pixel, std_airy,
+%   std_attitude, std [rad].
+%
+%   References:
+%     Clemens SD (2019) On-orbit resident space object (RSO) detection
+%     using commercial grade star trackers. http://hdl.handle.net/10315/36799
+%     Filho et al. (2023) Satellite star tracker breadboard with space
+%     debris detection capability for LEO.
+%     https://iopscience.iop.org/article/10.1088/1742-6596/2526/1/012119
+%
+%   See also getStandardCamera, getSpaceBasedSSTsensor.
     if nargin < 1
         starTracker = "";
     end

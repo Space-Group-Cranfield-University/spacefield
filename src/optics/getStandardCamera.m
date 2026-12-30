@@ -1,19 +1,29 @@
 function CAMERA = getStandardCamera(CONST)
-
-    % Gives optical sensor parameters for a standard case. The standard
-    % case is an off-the-shelf (realitvely cheap) camera with realistic 
-    % parameters such as exposure time, aperture, focal length.
-    %
-    % Based on:
-    %   Pineau D & Felicetti L (2023) Design of an optical system for a 
-    %   Multi-CubeSats debris surveillance mission, Acta Astronautica, 
-    %   210 (September) 535-546.
-    %
-    % The paper considers telescopic cameras such as Canon EF 400mm f/2.8L IS
-    % II USM, whose price is around USD 16000.
-    %
-    % NOTICE: FOV does NOT depend on aperture!!!
-
+% GETSTANDARDCAMERA Parameters of an off-the-shelf telephoto camera.
+%
+%   CAMERA = getStandardCamera() uses the default constants.
+%   CAMERA = getStandardCamera(CONST)
+%
+%   Based on the Canon EF 400mm f/2.8L IS II USM (about USD 16000)
+%   considered by Pineau and Felicetti (2023): 5 cm x 5 cm detector, 12 um
+%   pixels, f = 0.4 m, F = 2.8, tau = 0.1 s, SNR threshold 10 (linear).
+%   The FOV does not depend on the aperture.
+%
+%   Outputs:
+%     CAMERA - struct with sensor (b, pixel_size, pixels, pixel_resolution),
+%              optics (f, F, F_min, F_max, D, D_min, D_max), FOV (1,2)
+%              [rad] and FOV_eq, noise (Q, C, R_N_sq, I_dark, K), exposure
+%              (tau, tau_min, tau_max), thresholds and angular accuracies
+%              std_* [rad]
+%
+%   Known issues:
+%     FOV is (1,2) and there is no halfFOV field, unlike the other
+%     camera generators.
+%
+%   Reference:
+%     Pineau D, Felicetti L (2023) Acta Astronautica 210, 535-546.
+%
+%   See also getStarTracker, getSpaceBasedSSTsensor.
     if nargin < 1
         lambda = initializeAstronomicalConstants().LAMBDA_VISIBLE;
     else
