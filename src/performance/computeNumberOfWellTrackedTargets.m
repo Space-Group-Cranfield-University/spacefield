@@ -25,11 +25,6 @@ function [TRG, nWellTracked, nWellTrackedVec, isWellTrackedMat] = ...
 %   Notes:
 %     Track length here is (samples) * deltaT; computeTrackQualityMetrics
 %     uses (last - first) * deltaT.
-%
-%   Known issues:
-%     The radar look-ahead reads bestSensor at the first step of the
-%     track for every step; no effect while optical and radar look-ahead
-%     times are equal (both half a period).
     if nargin < 5
         minTrackLength = 4 * deltaT;
     end
@@ -46,7 +41,7 @@ function [TRG, nWellTracked, nWellTrackedVec, isWellTrackedMat] = ...
             lastIndexOptical = lastIndex;
             lastIndexRadar = -1e9;
             for j = firstIndex:lastIndex
-                bestSensor = bestAvailableSensor(k, firstIndex);
+                bestSensor = bestAvailableSensor(k, j);
                 if bestSensor == "radar"
                     lastIndexRadar = j;
                 end

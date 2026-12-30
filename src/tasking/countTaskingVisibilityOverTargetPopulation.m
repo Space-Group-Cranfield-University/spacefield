@@ -26,20 +26,25 @@ function [nObservedTargets, nWeightedTargets, taggedTargets, targetWeights] = ..
 %     tagged    - indices of the visible targets
 %     weights   - their weights
 %
-%   Known issues:
-%     N16 (upstream df0e215) the one-sensor check uses k before the target
-%     loop defines it: the function errors on every call. the rule
-%     "skip targets closer than positionError * FOV" (about 1 km, Ch 5)
-%     compares the geocentric target distance, so it never applies.
+%   Notes:
+%     Optical targets closer than positionError * FOV (about 1 km)
+%     are skipped when target states are uncertain.
+%
+%   History:
+%     Until 2026-12-30 the one-sensor check used k before the target loop
+%     defined it (every call errored), and the 1 km rule
+%     compared the geocentric target distance, so it never applied.
 %
 %   See also taskSensorsRandomGreedySingleSensor, isTargetVisibleToObserver_FOV.
     nObservedTargets = 0;
     nWeightedTargets = 0;
     taggedTargets = [];
     targetWeights = [];
-    if max(size(OBS(k).SensorParameters)) > 1
-        error("Tasking strategy supports only one sensor per satellite.")
+    if numel(OBS.SensorParameters) > 1
+        error("spacefield:tasking:multipleSensors", ...
+            "Tasking strategy supports only one sensor per satellite.")
     end
+    rObs = OBS.xMat(timestep, 1:3)';
     for k = 1:size(TRG, 2)
         % Pointing direction must be converted to ECI to work within
         % visibility function.
@@ -50,13 +55,13 @@ function [nObservedTargets, nWeightedTargets, taggedTargets, targetWeights] = ..
             rTrg = rTrg + randn(3, 1) * OPTIONS.positionError;
         end
         if OPTIONS.isTargetStateUncertain...
-                && norm(rTrg) < OPTIONS.positionError * OBS.SensorParameters.FOV ...
-                && ~(OBS(k).SensorParameters.sensorType == "radar")
+                && norm(rTrg - rObs) < OPTIONS.positionError * OBS.SensorParameters.FOV ...
+                && ~(OBS.SensorParameters.sensorType == "radar")
             currTargetVisibility = 0;
         else
             currTargetVisibility = ...
                 isTargetVisibleToObserver_FOV...
-                (rTrg, OBS.xMat(timestep, 1:3)', ...
+                (rTrg, rObs, ...
                 dirPointing, dirSun, TRG(k).D_t, ...
                 OBS.SensorParameters);
         end

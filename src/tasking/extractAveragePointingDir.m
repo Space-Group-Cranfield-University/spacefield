@@ -12,34 +12,23 @@ function [meanAz, meanEl, stdAz, stdEl] = extractAveragePointingDir(timeVec, OBS
 %   Outputs:
 %     meanAz, meanEl, stdAz, stdEl - (1,N) [rad]
 %
-%   Known issues:
-%     Arithmetic mean of angles: azimuths on both sides of +-pi average
-%     to about 0 and inflate the spread. Row 1 of pointingAzElMat is never
-%     written by the tasking (zeros).
-    meanAz = zeros(1, size(timeVec, 2));
-    meanEl = zeros(1, size(timeVec, 2));
-    for k = 1:size(OBS, 2)
-        for j = 1:size(timeVec, 2)
-            meanAz(j) = meanAz(j) + OBS(k).pointingAzElMat(j, 1);
-            meanEl(j) = meanEl(j) + OBS(k).pointingAzElMat(j, 2);
-        end
-    end 
-    meanAz = meanAz / size(OBS, 2);
-    meanEl = meanEl / size(OBS, 2);
-    % Standard deviation
-    varAz = zeros(1, size(timeVec, 2));
-    varEl = zeros(1, size(timeVec, 2));
-    for k = 1:size(OBS, 2)
-        for j = 1:size(timeVec, 2)
-            varAz(j) = varAz(j) + ...
-                ( OBS(k).pointingAzElMat(j, 1) - meanAz(j) )^2;
-            varEl(j) = varEl(j) + ...
-                ( OBS(k).pointingAzElMat(j, 2) - meanEl(j) )^2;
-        end
+%   Notes:
+%     The azimuth mean is circular (angle of the mean unit vector) and its
+%     spread uses differences wrapped to (-pi, pi]. Until 2026-12-30 both
+%     were arithmetic, which put the mean near 0 and inflated the
+%     spread for directions on both sides of +-pi.
+    nSteps = size(timeVec, 2);
+    nObs = numel(OBS);
+    az = zeros(nObs, nSteps);
+    el = zeros(nObs, nSteps);
+    for k = 1:nObs
+        az(k, :) = OBS(k).pointingAzElMat(1:nSteps, 1)';
+        el(k, :) = OBS(k).pointingAzElMat(1:nSteps, 2)';
     end
-    varAz = varAz / ( size(OBS, 2) - 1 );
-    varEl = varEl / ( size(OBS, 2) - 1 );
-    varTh = varAz + varEl;
-    stdAz = sqrt( varAz );
-    stdEl = sqrt( varEl );
+    % Circular mean and spread for the azimuth (wrap at +-pi)
+    meanAz = angle(mean(exp(1i * az), 1));
+    dAz = angle(exp(1i * (az - meanAz)));
+    stdAz = sqrt(sum(dAz.^2, 1) / (nObs - 1));
+    meanEl = mean(el, 1);
+    stdEl = std(el, 0, 1);
 end

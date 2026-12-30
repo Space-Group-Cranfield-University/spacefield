@@ -76,10 +76,10 @@ classdef TrackMetricsTest < matlab.unittest.TestCase
         end
     end
 
-    methods (Test, TestTags = {'KnownBug'})
+    methods (Test)  % regression tests for fixed bugs
         function testMeanErrorOverWellTrackedTargetsIsComputed(testCase)
             % Fails if the overall mean estimation error over well-tracked
-            % (target, step) pairs is not returned (known issue: always 0).
+            % (target, step) pairs is not returned (regression test: always 0).
             err = [1 2; 3 4];
             wt = [1 0; 1 1];
             [m, mVec] = computeEstimationErrorOverWellTrackedTargets(err, wt);

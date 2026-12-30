@@ -40,10 +40,10 @@ classdef UnscentedFilterTest < matlab.unittest.TestCase
         end
     end
 
-    methods (Test, TestTags = {'KnownBug'})
+    methods (Test)  % regression tests for fixed bugs
         function testSigmaPointsReproduceCovariance(testCase)
             % Fails if the sigma points do not reproduce a correlated
-            % covariance (known issue: columns of the upper Cholesky
+            % covariance (regression test: columns of the upper Cholesky
             % factor are used, which gives R*R' instead of P = R'*R).
             rng(1);
             L = tril(randn(6)) + 3 * eye(6);
@@ -57,12 +57,14 @@ classdef UnscentedFilterTest < matlab.unittest.TestCase
 
         function testPredictedCovarianceIsExactForLinearDynamics(testCase)
             % Fails if the unscented covariance prediction differs from
-            % A*P*A' + Q for linear dynamics (known issue: Q is added in
+            % A*P*A' + Q for linear dynamics (regression test: Q is added in
             % scaled coordinates, i.e. multiplied by about 7500^2 in position).
             A = UnscentedFilterTest.transitionMatrix(testCase.dt_s);
             [~, Ppred] = predictUT(testCase.dt_s, testCase.x0, testCase.P0, @(x) A * x);
             expected = A * testCase.P0 * A' + getProcessNoiseCovariance(testCase.dt_s);
-            testCase.verifyEqual(Ppred, expected, "RelTol", 1e-8);
+            % alpha = 0.05 gives a centre weight of about -400, which amplifies
+            % round-off: absolute tolerance (entries are O(1) km^2).
+            testCase.verifyEqual(Ppred, expected, "AbsTol", 1e-9);
         end
 
         function testUpdateMatchesKalmanFilterWithMeasurementNoise(testCase)
@@ -77,8 +79,9 @@ classdef UnscentedFilterTest < matlab.unittest.TestCase
                 @(x) A * x, @(x) H * x, R);
             Ppred = A * testCase.P0 * A' + getProcessNoiseCovariance(testCase.dt_s);
             K = Ppred * H' / (H * Ppred * H' + R);
-            testCase.verifyEqual(xNext, A * testCase.x0 + K * (y - H * A * testCase.x0), "RelTol", 1e-8);
-            testCase.verifyEqual(Pnext, (eye(6) - K * H) * Ppred, "RelTol", 1e-6, "AbsTol", 1e-12);
+            % Round-off as in the prediction test: about 3e-9 km and 5e-8 km^2.
+            testCase.verifyEqual(xNext, A * testCase.x0 + K * (y - H * A * testCase.x0), "AbsTol", 1e-7);
+            testCase.verifyEqual(Pnext, (eye(6) - K * H) * Ppred, "AbsTol", 1e-6);
         end
     end
 end

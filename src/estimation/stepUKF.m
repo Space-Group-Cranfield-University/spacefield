@@ -1,20 +1,22 @@
-function [xNext, P_next] = stepUKF(deltaT, xPrev, P_prev, y, f, h, isScaled, D)
+function [xNext, P_next] = stepUKF(deltaT, xPrev, P_prev, y, f, h, R, isScaled, D)
 % STEPUKF One unscented Kalman filter step.
 %
-%   [xNext, Pnext] = stepUKF(deltaT, x, P, y, f, h) predicts (x, P) with f
-%   over deltaT and updates with the measurement y and the measurement
-%   function h. The filter runs in scaled coordinates.
+%   [xNext, Pnext] = stepUKF(deltaT, x, P, y, f, h, R) predicts (x, P) with
+%   f over deltaT and updates with the measurement y, the measurement
+%   function h and the measurement noise covariance R. The state is scaled
+%   internally (getStandardScaleMatrix); measurements are not.
+%   [...] = stepUKF(..., R, isScaled, D) sets the scaling.
 %
-%   Known issues:
-%     No measurement noise covariance input: Pyy contains only the
-%     spread of the predicted measurements plus a 1e-12 jitter, so
-%     measurements are treated as nearly exact.
-    if nargin < 7
+%   History:
+%     Until 2026-12-30 there was no R input: Pyy held only the spread of the
+%     predicted measurements plus a 1e-12 jitter, so measurements were
+%     treated as nearly exact.
+    if nargin < 8
         isScaled = 1;
         D = getStandardScaleMatrix;
     end
     if ~isScaled
-        D = eye(size(xPrev, 2));
+        D = eye(numel(xPrev));
     end
     % Scale inputs to be close to 1.0
     [xPrev, P_prev] = scaleInputs(xPrev, P_prev, D);
@@ -30,6 +32,7 @@ function [xNext, P_next] = stepUKF(deltaT, xPrev, P_prev, y, f, h, isScaled, D)
     yPred = Y_pred * wMeanVec;
     Y_var = Y_pred - yPred;
     Pyy = Y_var * diag(wCovVec) * Y_var';
+    Pyy = Pyy + R;            % measurement noise (measurement units, not scaled)
     Pyy = 0.5*(Pyy + Pyy');   % symmetry fix, guarantees long-term stability of positive definiteness
     Pyy = Pyy + filterParameters.jitter*eye(size(Pyy, 1)); % Diagonal jitter is added to prevent the matrix from becoming singular
     Pxy = X_var * diag(wCovVec) * Y_var';
@@ -39,5 +42,5 @@ function [xNext, P_next] = stepUKF(deltaT, xPrev, P_prev, y, f, h, isScaled, D)
     P_next = P_pred - K * Pyy * K';
     P_next = ( P_next + P_next' ) / 2; % Helps positive definitness
     % unscale everything at the end
-    [xNext, P_next] = unscaleOutputs(xNext, P_next);
+    [xNext, P_next] = unscaleOutputs(xNext, P_next, D);
 end

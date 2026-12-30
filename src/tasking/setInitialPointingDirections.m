@@ -11,10 +11,8 @@ function OBS = setInitialPointingDirections(timeVec, OBS, raDec0, pointingFrame)
 %   the positive orbit normal (LVLH convention).
 %
 %   Outputs:
-%     OBS - observers with .pointingMat (N,3) and .pointingFrame
-%
-%   Known issues:
-%     N21 .pointingAzElMat is not initialised (row 1 stays zero).
+%     OBS - observers with .pointingMat (N,3), .pointingAzElMat (N,2)
+%           [rad] and .pointingFrame
     if nargin < 4
         pointingFrame = "Local";
     end
@@ -27,6 +25,7 @@ function OBS = setInitialPointingDirections(timeVec, OBS, raDec0, pointingFrame)
         OBS(k).pointingMat(:, 1) = pointingDir(1);
         OBS(k).pointingMat(:, 2) = pointingDir(2);
         OBS(k).pointingMat(:, 3) = pointingDir(3);
+        OBS(k).pointingAzElMat = repmat(raDec0(:)', size(timeVec, 2), 1);
         OBS(k).pointingFrame = pointingFrame;
     end
 end

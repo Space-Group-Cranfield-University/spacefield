@@ -8,9 +8,9 @@ function [xPred, P_pred, X_pred, X_var] = ...
 %   [xPred, Ppred, Xpred, Xvar] = predictUT(deltaT, x, P, f, wMean, wCov, p, isScaled, D, calledWithinFilter)
 %   is the form used by stepUKF (inputs already scaled).
 %
-%   Known issues:
-%     Q is added to the covariance in scaled coordinates, i.e. multiplied
-%     by about 7500^2 in position.
+%   History:
+%     Until 2026-12-30 Q was added unscaled to the scaled covariance, i.e.
+%     multiplied by about 7500^2 in position.
     if nargin < 10
         calledWithinFilter = 0;
     end
@@ -22,7 +22,7 @@ function [xPred, P_pred, X_pred, X_var] = ...
         [wMeanVec, wCovVec, filterParameters] = getWeightsUKF(size(xPrev, 1));
     end
     if ~isScaled
-        D = eye(size(xPrev, 2));
+        D = eye(numel(xPrev));
     end
     if ~calledWithinFilter
         [xPrev, P_prev] = scaleInputs(xPrev, P_prev, D);
@@ -35,7 +35,7 @@ function [xPred, P_pred, X_pred, X_var] = ...
     xPred = X_pred * wMeanVec;
     X_var = X_pred - xPred;
     Q = getProcessNoiseCovariance(deltaT);
-    P_pred = X_var * diag(wCovVec) * X_var' + Q;
+    P_pred = X_var * diag(wCovVec) * X_var' + D * Q * D';  % Q in scaled coordinates
     if ~calledWithinFilter
         [xPred, P_pred] = unscaleOutputs(xPred, P_pred, D);
     end

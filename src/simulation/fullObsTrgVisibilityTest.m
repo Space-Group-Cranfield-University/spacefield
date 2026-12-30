@@ -17,9 +17,9 @@ function ObsTrgCrossVisibilityMat = fullObsTrgVisibilityTest...
 %   Outputs:
 %     V - (S,M) visibility matrix (0/1)
 %
-%   Known issues:
-%     With several sensors per observer the last sensor overwrites the
-%     result of the others (should be any sensor).
+%   History:
+%     Until 2026-12-30 the last sensor of an observer overwrote the result of
+%     the others; now any sensor makes the target visible.
 %
 %   See also isTargetVisibleToObserver_FOV, getPointingDirectionInECI.
     dirSun = dirSunMat(timestep, :)';
@@ -31,10 +31,12 @@ function ObsTrgCrossVisibilityMat = fullObsTrgVisibilityTest...
             rObs = OBS(k).xMat(timestep, 1:3)';
             dirPointing = getPointingDirectionInECI(OBS(k), timestep);
             for m = 1:size(OBS(k).SensorParameters, 2)
-                ObsTrgCrossVisibilityMat(k, j) = ...
-                    isTargetVisibleToObserver_FOV...
-                    (rTrg, rObs, dirPointing, dirSun, D_t, ...
-                    OBS(k).SensorParameters(m));
+                if isTargetVisibleToObserver_FOV...
+                        (rTrg, rObs, dirPointing, dirSun, D_t, ...
+                        OBS(k).SensorParameters(m))
+                    ObsTrgCrossVisibilityMat(k, j) = 1;
+                    break
+                end
             end
         end
     end

@@ -12,8 +12,6 @@ function OBS = taskSensorsRandomGreedySingleSensor...
 %   Outputs:
 %     OBS - observers with .pointingMat and .pointingAzElMat at `timestep`
 %
-%   Known issues:
-%     The unit-vector check compares all of [r; ra; dec] with 1.
 
     for k = 1:size(OBS, 2)
         if max(size(OBS(k).SensorParameters)) > 1
@@ -21,7 +19,7 @@ function OBS = taskSensorsRandomGreedySingleSensor...
         end
         prevPointingDir = OBS(k).pointingMat(timestep - 1, :)';
         prevAzEl = convertPositionToRaDec(prevPointingDir);
-        if abs(prevAzEl - 1) > 1e-6
+        if abs(prevAzEl(1) - 1) > 1e-6
             warning("unit vector not unitary")
         end
         prevAzEl = prevAzEl(2:3);

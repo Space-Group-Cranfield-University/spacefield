@@ -8,13 +8,12 @@ function [nTrackedTargets, nTrackedTargetsVec] = computeNumberOfTargetsTrackedOn
 %   requires at least nMeasurements simultaneous observers.
 %
 %   Notes:
-%     n depends on the run length (mean of a growing curve). nVec costs O(M N^2).
+%     n depends on the run length (mean of a growing curve).
     if nargin < 2
         nMeasurements = 1;
     end
-    for j = 1:size(targetVisibilityMat, 2)
-        nTrackedTargetsVec(j) = countTrackedTargets(targetVisibilityMat(:, 1:j), nMeasurements);
-    end
+    seenSoFar = cummax(double(targetVisibilityMat >= nMeasurements), 2);
+    nTrackedTargetsVec = sum(seenSoFar, 1);
     nTrackedTargets = mean(nTrackedTargetsVec);
 end
 

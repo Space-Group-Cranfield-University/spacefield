@@ -16,12 +16,12 @@ function [RESULTS, TRG, OBS] = ...
 %                 and .SensorParameters
 %     TRG       - (1,M) targets, propagated (.xMat), with .D_t size, .a
 %                 semi-major axis [km]; .xMatEst and .P if OPTIONS.filterFlag
-%     dirSunMat - (N,3) unit Sun direction in ECI per step (required: the
-%                 default [] fails)
+%     dirSunMat - (N,3) unit Sun direction in ECI per step (required)
 %     OPTIONS   - struct: verbose, taskingStrategy ("static",
 %                 "random-greedy", "single-target"), filterFlag,
-%                 postProcessing, getCoverage, minTrackLength [s],
-%                 TASKING_OPTIONS (getStandardGreedyOptions), nStepAlert
+%                 postProcessing, getCoverage (needs timeVecCoverage and
+%                 dirSun0), minTrackLength [s], TASKING_OPTIONS
+%                 (getStandardGreedyOptions), nStepAlert
 %
 %   Outputs:
 %     RESULTS - struct: sensorActivationMat (S,N), targetVisibilityMat (M,N)
@@ -34,21 +34,23 @@ function [RESULTS, TRG, OBS] = ...
 %     OBS     - observers with the pointing history set by the tasking
 %
 %   Notes:
-%     The first time step is not evaluated (loop starts at step 2). Tasking
-%     at step j uses the visibility of step j-1.
+%     Step 1 is evaluated with the initial pointing; tasking starts at step
+%     2 and uses the visibility of the previous step. The filter starts at
+%     step 2 from the initial estimate.
 %
-%   Known issues:
-%     GetCoverage = 1 uses undefined variables; default dirSunMat;
-%     Tic/toc resets the caller's timer; OPTIONS.nStepAlert is always
-%     reset to 100 (isfield checks a wrong name).
+%   History (2026-12-30): step 1 was not evaluated; getCoverage used
+%   undefined variables; a missing dirSunMat failed late; the
+%   internal tic/toc reset the caller's timer; OPTIONS.nStepAlert was
+%   always reset to 100.
 %
 %   See also taskSensors, fullObsTrgVisibilityTest, updateAllTargetStates,
 %   computeTrackQualityMetrics, computeNumberOfWellTrackedTargets.
     if nargin < 5
         OPTIONS = getStandardSimulationOptions;
     end
-    if nargin < 4
-        dirSunMat = [];
+    if nargin < 4 || isempty(dirSunMat)
+        error("spacefield:simulation:missingSunDirection", ...
+            "dirSunMat (N,3) is required (see propagateDirSun).");
     end
     if ~isfield(OPTIONS, "verbose")
         OPTIONS.verbose = getStandardSimulationOptions().verbose;
@@ -78,24 +80,25 @@ function [RESULTS, TRG, OBS] = ...
     if ~isfield(OPTIONS, "TASKING_OPTIONS")
         OPTIONS.TASKING_OPTIONS = getStandardGreedyOptions;
     end
-    if ~isfield(OPTIONS, "OPTIONS.nStepAlert")
+    if ~isfield(OPTIONS, "nStepAlert")
         OPTIONS.nStepAlert = 100;
     end
 
     deltaT = timeVec(2) - timeVec(1);
-    tic
+    timer = tic;
     sensorActivationMat = zeros(size(OBS, 2), size(timeVec, 2));
     targetVisibilityMat = zeros(size(TRG, 2), size(timeVec, 2));
     ObsTrgCrossVisibilityMat = zeros(size(OBS, 2), size(TRG, 2));
     bestAvailableSensor = string(zeros(size(TRG, 2), size(timeVec, 2)));
-    ObservationList(1).currentObservations = [];
-    for j = 2:size(timeVec, 2)
+    for j = 1:size(timeVec, 2)
         % Task sensor (this is the most computationally expensive step if
-        % using a complex tasking strategy)
-        OBS = taskSensors...
-            (j, OBS, OPTIONS.taskingStrategy, TRG, ...
-            ObsTrgCrossVisibilityMat, dirSunMat(j, :)', ...
-            OPTIONS.TASKING_OPTIONS);
+        % using a complex tasking strategy). Step 1 keeps the initial pointing.
+        if j > 1
+            OBS = taskSensors...
+                (j, OBS, OPTIONS.taskingStrategy, TRG, ...
+                ObsTrgCrossVisibilityMat, dirSunMat(j, :)', ...
+                OPTIONS.TASKING_OPTIONS);
+        end
 
         % Compute which targets are visible to which observers.
         ObsTrgCrossVisibilityMat    = fullObsTrgVisibilityTest...
@@ -120,23 +123,23 @@ function [RESULTS, TRG, OBS] = ...
         % if one does not want the estimated states and covariances but
         % only metrics such as number of tracks, track length, and so
         % on.
-        if OPTIONS.filterFlag
+        if OPTIONS.filterFlag && j > 1
             TRG = updateAllTargetStates...
                 (j, deltaT, TRG, OBS, ObsTrgCrossVisibilityMat);
         end
 
         % Display step
         if OPTIONS.verbose && ~mod(j, OPTIONS.nStepAlert)
-            disp("Current timestep: "+ string(j) + " / "+string(size(timeVec, 2))+", time elapsed [s]: "+toc)
+            disp("Current timestep: "+ string(j) + " / "+string(size(timeVec, 2))+", time elapsed [s]: "+toc(timer))
         end
     end
     RESULTS.sensorActivationMat = sensorActivationMat; 
     RESULTS.targetVisibilityMat = targetVisibilityMat;
     RESULTS.ObservationList = ObservationList;
     if OPTIONS.verbose
-        disp("Simulation complete, time [s]: "+toc+", current datetime: "+string(datetime))
+        disp("Simulation complete, time [s]: "+toc(timer)+", current datetime: "+string(datetime))
     end
-    tic
+    timer = tic;
     if OPTIONS.postProcessing
         [TRG, ~, ~, ~, nTrackVec, ~, ~, allTrackLengths, allTbts] = ...
             computeTrackQualityMetrics(TRG, targetVisibilityMat, deltaT);
@@ -156,8 +159,12 @@ function [RESULTS, TRG, OBS] = ...
         RESULTS.isWellTrackedMat = isWellTrackedMat;
         RESULTS.completeness = completeness;
         if OPTIONS.getCoverage
+            if ~isfield(OPTIONS, "timeVecCoverage") || ~isfield(OPTIONS, "dirSun0")
+                error("spacefield:simulation:missingCoverageOptions", ...
+                    "getCoverage needs OPTIONS.timeVecCoverage and OPTIONS.dirSun0.");
+            end
             [~, ~, dailyCoverageVec] = ...
-                getDailyCoverage(timeVecCoverage, OBS, dirSun0);
+                getDailyCoverage(OPTIONS.timeVecCoverage, OBS, OPTIONS.dirSun0);
             RESULTS.dailyCoverageVec = dailyCoverageVec;
         end
         if OPTIONS.filterFlag
@@ -183,6 +190,6 @@ function [RESULTS, TRG, OBS] = ...
         end
     end
     if OPTIONS.verbose
-        disp("Post-processing complete, time [s]: "+toc)
+        disp("Post-processing complete, time [s]: "+toc(timer))
     end
 end

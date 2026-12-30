@@ -17,8 +17,8 @@ function OBS = taskSensors...
 %     dirSun            - (3,1) unit Sun direction in ECI
 %     OPTIONS           - greedy options
 %
-%   Known issues:
-%     An unknown strategy name does nothing (sensors keep their pointing).
+%   An unknown strategy name raises spacefield:tasking:unknownStrategy
+%   (until 2026-12-30 it did nothing).
     if nargin < 7
         OPTIONS = [];
     end
@@ -43,5 +43,9 @@ function OBS = taskSensors...
     elseif strcmp(taskingStrategy, "single-target")
         OBS = taskSensorsSingleTarget...
             (timestep, OBS, TRG);
+    else
+        error("spacefield:tasking:unknownStrategy", ...
+            "Unknown tasking strategy ""%s"" (static, random-greedy, single-target).", ...
+            taskingStrategy);
     end
 end

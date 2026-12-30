@@ -76,10 +76,10 @@ classdef TaskingTest < matlab.unittest.TestCase
         end
     end
 
-    methods (Test, TestTags = {'KnownBug'})
+    methods (Test)  % regression tests for fixed bugs
         function testBodyOffsetZeroKeepsPointingDirection(testCase)
             % Fails if a sensor with zero body offset does not point along
-            % the spacecraft pointing direction (known issue, upstream
+            % the spacecraft pointing direction (regression test, upstream
             % df0e215: azimuth and elevation read from the wrong elements of
             % [r; ra; dec], so every FOV check uses a wrong direction).
             rng(5);
@@ -101,14 +101,14 @@ classdef TaskingTest < matlab.unittest.TestCase
 
         function testUnknownTaskingStrategyErrors(testCase)
             % Fails if a misspelt tasking strategy is accepted silently
-            % (known issue: sensors keep their previous pointing).
+            % (regression test: sensors keep their previous pointing).
             OBS.pointingMat = [0.6 0 0.8; 0 0 0];
             testCase.verifyError(@() taskSensors(2, OBS, "statc"), ?MException);
         end
 
         function testTaskingVisibilityCountRuns(testCase)
             % Fails if countTaskingVisibilityOverTargetPopulation does not
-            % count the visible target (known issue: k used before the
+            % count the visible target (regression test: k used before the
             % target loop defines it, introduced upstream in df0e215).
             [OBS, TRG] = testCase.scene([0 0 1]);
             nObserved = countTaskingVisibilityOverTargetPopulation( ...
@@ -130,7 +130,7 @@ classdef TaskingTest < matlab.unittest.TestCase
 
         function testSlewSamplesWithinMaxAngleAtElevationBound(testCase)
             % Fails if a sample exceeds maxSlewAngle near an elevation bound
-            % (known issue: clipped samples keep their azimuth step and
+            % (regression test: clipped samples keep their azimuth step and
             % get a fixed elevation step of maxSlewAngle/2, up to ~12% over).
             rng(4);
             options = getStandardGreedyOptions();
@@ -142,7 +142,7 @@ classdef TaskingTest < matlab.unittest.TestCase
 
         function testMeanAzimuthHandlesWrapAround(testCase)
             % Fails if the mean azimuth of directions on both sides of +-pi
-            % is not near pi (known issue: arithmetic mean of angles).
+            % is not near pi (regression test: arithmetic mean of angles).
             OBS(1).pointingAzElMat = [pi - 0.1, 0];
             OBS(2).pointingAzElMat = [-pi + 0.1, 0];
             meanAz = extractAveragePointingDir(0, OBS);

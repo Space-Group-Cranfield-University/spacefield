@@ -12,13 +12,14 @@ function dirPointingFull = getCompletePointingDirection(dirPointing, pointingDir
 %   Outputs:
 %     d - (3,1) unit sensor direction, same frame as dirPointing
 %
-%   Known issues:
-%     N30 (upstream df0e215) azimuth and elevation are read from elements 1
-%     and 2 of [r; ra; dec]: with a zero offset the result is not
-%     dirPointing, so every field-of-view check is wrong.
+%   History:
+%     Until 2026-12-30 azimuth and elevation were read from elements 1 and 2
+%     of [r; ra; dec] (introduced in df0e215): with a zero offset
+%     the result was not dirPointing.
     pointingVectorBody = convertRaDecToPosition([1, pointingDirBody']');
     pointingAngles = convertPositionToRaDec(dirPointing);
-    DCM_BODY2LOCAL_Y = getRotationMatrix_Y(pointingAngles(2))';
-    DCM_BODY2LOCAL_Z = getRotationMatrix_Z(pointingAngles(1));
+    % pointingAngles = [r; azimuth; elevation]
+    DCM_BODY2LOCAL_Y = getRotationMatrix_Y(pointingAngles(3))';
+    DCM_BODY2LOCAL_Z = getRotationMatrix_Z(pointingAngles(2));
     dirPointingFull = DCM_BODY2LOCAL_Z * DCM_BODY2LOCAL_Y * pointingVectorBody;
 end

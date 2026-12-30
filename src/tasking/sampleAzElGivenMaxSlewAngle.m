@@ -4,8 +4,8 @@ function [deltaAzElMat, newAzElMat] = sampleAzElGivenMaxSlewAngle(prevAzEl, OPTI
 %   [deltaAzEl, newAzEl] = sampleAzElGivenMaxSlewAngle(prevAzEl, OPTIONS)
 %   draws OPTIONS.nSamples changes of azimuth and elevation uniformly in a
 %   disc of radius OPTIONS.maxSlewAngle (azimuth step scaled by
-%   1/sqrt(cos el)), and replaces elevation steps that leave
-%   [OPTIONS.minEl, OPTIONS.maxEl] by -+maxSlewAngle/2.
+%   1/sqrt(cos el)), and reflects elevation steps that would leave
+%   [OPTIONS.minEl, OPTIONS.maxEl].
 %   [...] = sampleAzElGivenMaxSlewAngle(prevAzEl, OPTIONS, nSamples) sets
 %   the number of samples.
 %
@@ -21,9 +21,10 @@ function [deltaAzElMat, newAzElMat] = sampleAzElGivenMaxSlewAngle(prevAzEl, OPTI
 %     Away from the bounds the true slew angle is at most maxSlewAngle (the
 %     1/sqrt(cos el) scaling is conservative; 1/cos el would fill the disc).
 %
-%   Known issues:
-%     Clipped samples keep their azimuth step: near a bound the slew
-%     angle can exceed maxSlewAngle by up to about 12%.
+%   History:
+%     Until 2026-12-30 out-of-bound elevation steps were replaced by
+%     -+maxSlewAngle/2 with the azimuth step kept, which could exceed the
+%     slew limit by up to about 12% near a bound.
     prevEl = prevAzEl(2);
     a = 1/sqrt(cos(prevEl));
     if nargin < 3
@@ -34,10 +35,12 @@ function [deltaAzElMat, newAzElMat] = sampleAzElGivenMaxSlewAngle(prevAzEl, OPTI
     xSamples = radiusSamples .* cos(thetaSamples);
     deltaElSamples = radiusSamples .* sin(thetaSamples);
     deltaAzSamples = a * xSamples;
-    index_high = find(prevEl + deltaElSamples > OPTIONS.maxEl);
-    index_low = find(prevEl + deltaElSamples < OPTIONS.minEl);
-    deltaElSamples(index_high) = - OPTIONS.maxSlewAngle / 2;
-    deltaElSamples(index_low) = OPTIONS.maxSlewAngle / 2;
+    % Reflect elevation steps that leave the bounds: same slew angle,
+    % pointing back inside.
+    outside = prevEl + deltaElSamples > OPTIONS.maxEl | ...
+        prevEl + deltaElSamples < OPTIONS.minEl;
+    deltaElSamples(outside) = -deltaElSamples(outside);
+    deltaElSamples = min(max(prevEl + deltaElSamples, OPTIONS.minEl), OPTIONS.maxEl) - prevEl;
     deltaAzElMat = [deltaAzSamples; deltaElSamples];
     newAzElMat = prevAzEl + deltaAzElMat;
 end

@@ -10,8 +10,6 @@ function OBS = taskSensorsRandomGreedyNetwork...
 %     Ignores OPTIONS.lowPower (no idling in eclipse). Used only with
 %     optimizeForCompleteNetwork = 1.
 %
-%   Known issues:
-%     The unit-vector check compares all of [r; ra; dec] with 1.
     bestObservedTargets = 0;
     bestPointingDirSet = zeros(3, size(OBS, 2));
     bestAzElSet = zeros(2, size(OBS, 2));
@@ -22,7 +20,7 @@ function OBS = taskSensorsRandomGreedyNetwork...
         for k = 1:size(OBS, 2)
             prevPointingDir = OBS(k).pointingMat(timestep - 1, :)';
             prevAzEl = convertPositionToRaDec(prevPointingDir);
-            if abs(prevAzEl - 1) > 1e-6
+            if abs(prevAzEl(1) - 1) > 1e-6
                 warning("unit vector not unitary")
             end
             prevAzEl = prevAzEl(2:3);
