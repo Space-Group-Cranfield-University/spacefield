@@ -1,7 +1,27 @@
 function [TRG, nTrack, trackLength, tbt, nTrackVec, trackLengthVec, tbtVec, ...
     allTrackLengths, allTbts] = ...
             computeTrackQualityMetrics(TRG, targetVisibilityMat, deltaT)
-    % tbt is time between tracks
+% COMPUTETRACKQUALITYMETRICS Number, length and spacing of tracks.
+%
+%   [TRG, nTrack, trackLength, tbt, nTrackVec, trackLengthVec, tbtVec, allTrackLengths, allTbts] =
+%       computeTrackQualityMetrics(TRG, visMat, deltaT)
+%   extracts the tracks of every target and returns the mean number of
+%   tracks, mean track length and mean time between tracks, per target and
+%   overall, plus all individual lengths and gaps.
+%
+%   Outputs (times in seconds):
+%     nTrack          - floor of the mean number of tracks per target
+%     trackLength     - mean track length [s]
+%     tbt             - mean time between tracks [s]
+%     nTrackVec       - (1,M) tracks per target
+%     trackLengthVec  - (1,M) mean track length per target [steps]
+%     tbtVec          - (1,M) mean gap per target [steps]
+%     allTrackLengths - (K,1) [s]
+%     allTbts         - (K',1) [s]
+%
+%   Notes:
+%     Track length = (last - first) * deltaT, so a one-sample track has
+%     length 0. trackLengthVec and tbtVec are in steps, not seconds.
     TRG = extractTracksFromVisibilityMatrix(TRG, targetVisibilityMat);
     allTrackLengths = [];
     allTbts = [];

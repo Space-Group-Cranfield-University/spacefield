@@ -1,6 +1,14 @@
 function OBS = taskSensorsRandomGreedy(timestep, OBS, TRG, prevObsTrgCrossVisibilityMat, dirSun, OPTIONS)
-    % Requires pointing directions to be initialized within the bounds
-    % given by OPTIONS.
+% TASKSENSORSRANDOMGREEDY Randomised greedy tasking (per sensor or whole network).
+%
+%   OBS = taskSensorsRandomGreedy(timestep, OBS, TRG, prevVisibilityMat, dirSun, OPTIONS)
+%   picks, among random pointing changes, the one that sees the most
+%   (weighted) targets: for each sensor separately, or for the whole
+%   network when OPTIONS.optimizeForCompleteNetwork is true. Pointing must
+%   start within the bounds of OPTIONS.
+%
+%   See also taskSensorsRandomGreedySingleSensor, taskSensorsRandomGreedyNetwork,
+%   getStandardGreedyOptions.
     if nargin < 5 || isempty(OPTIONS)
         OPTIONS = getStandardGreedyOptions;
     end

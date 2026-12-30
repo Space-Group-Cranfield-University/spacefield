@@ -1,6 +1,35 @@
 function [TRG, nWellTracked, nWellTrackedVec, isWellTrackedMat] = ...
             computeNumberOfWellTrackedTargets...
             (TRG, targetVisibilityMat, bestAvailableSensor, deltaT, minTrackLength)
+% COMPUTENUMBEROFWELLTRACKEDTARGETS Targets whose orbit is maintained by tracking.
+%
+%   [TRG, n, nVec, isWT] = computeNumberOfWellTrackedTargets(TRG, visMat, bestSensor, deltaT, minTrackLength)
+%   marks a target well tracked from the start of every track of at least
+%   minTrackLength until half an orbital period after the track ends.
+%
+%   Inputs:
+%     TRG            - (1,M) targets with .a [km]
+%     visMat         - (M,N) number of observers seeing each target
+%     bestSensor     - (M,N) string, best sensor type available ("radar",
+%                      "optical")
+%     deltaT         - (1,1) time step [s]
+%     minTrackLength - (1,1) [s], default 4*deltaT
+%
+%   Outputs:
+%     TRG  - targets with .track
+%     n    - mean number of well-tracked targets after the first orbital
+%            period (period of the last target)
+%     nVec - (1,N) well-tracked targets per step
+%     isWT - (M,N) 0/1
+%
+%   Notes:
+%     Track length here is (samples) * deltaT; computeTrackQualityMetrics
+%     uses (last - first) * deltaT.
+%
+%   Known issues:
+%     The radar look-ahead reads bestSensor at the first step of the
+%     track for every step; no effect while optical and radar look-ahead
+%     times are equal (both half a period).
     if nargin < 5
         minTrackLength = 4 * deltaT;
     end

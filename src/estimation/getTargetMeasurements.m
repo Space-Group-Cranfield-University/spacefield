@@ -1,5 +1,14 @@
 function [y, h, R] = getTargetMeasurements(timestep, kTarget, TRG, OBS, ObsTrgCrossVisibilityMat)
-    % Deprecated (yielded singular covariance matrices)
+% GETTARGETMEASUREMENTS Stacked measurements of one target from all observers.
+%
+%   [y, h, R] = getTargetMeasurements(timestep, k, TRG, OBS, V) returns the
+%   noisy measurements of target k from every observer that sees it
+%   (optical: two angles; radar: range, (range rate,) two angles), the
+%   stacked measurement function and the block-diagonal noise covariance.
+%
+%   Notes:
+%     The header of the original file called it deprecated, but it is the
+%     function used by updateAllTargetStates.
     y = [];
     h = @(x) [];
     R = [];

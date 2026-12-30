@@ -1,4 +1,29 @@
 function [deltaAzElMat, newAzElMat] = sampleAzElGivenMaxSlewAngle(prevAzEl, OPTIONS, nSamples)
+% SAMPLEAZELGIVENMAXSLEWANGLE Random pointing changes within a slew limit.
+%
+%   [deltaAzEl, newAzEl] = sampleAzElGivenMaxSlewAngle(prevAzEl, OPTIONS)
+%   draws OPTIONS.nSamples changes of azimuth and elevation uniformly in a
+%   disc of radius OPTIONS.maxSlewAngle (azimuth step scaled by
+%   1/sqrt(cos el)), and replaces elevation steps that leave
+%   [OPTIONS.minEl, OPTIONS.maxEl] by -+maxSlewAngle/2.
+%   [...] = sampleAzElGivenMaxSlewAngle(prevAzEl, OPTIONS, nSamples) sets
+%   the number of samples.
+%
+%   Inputs:
+%     prevAzEl - (2,1) previous [azimuth; elevation] [rad]
+%     OPTIONS  - greedy options (maxSlewAngle, minEl, maxEl, nSamples)
+%
+%   Outputs:
+%     deltaAzEl - (2,n) steps [rad]
+%     newAzEl   - (2,n) new angles [rad]
+%
+%   Notes:
+%     Away from the bounds the true slew angle is at most maxSlewAngle (the
+%     1/sqrt(cos el) scaling is conservative; 1/cos el would fill the disc).
+%
+%   Known issues:
+%     Clipped samples keep their azimuth step: near a bound the slew
+%     angle can exceed maxSlewAngle by up to about 12%.
     prevEl = prevAzEl(2);
     a = 1/sqrt(cos(prevEl));
     if nargin < 3

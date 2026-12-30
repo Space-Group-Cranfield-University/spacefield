@@ -1,6 +1,24 @@
 function OBS = taskSensors...
     (timestep, OBS, taskingStrategy, TRG, prevObsTrgCrossVisibilityMat, ...
     dirSun, OPTIONS)
+% TASKSENSORS Set the pointing of all observers at one step.
+%
+%   OBS = taskSensors(timestep, OBS, strategy, TRG, prevVisibilityMat, dirSun, OPTIONS)
+%   dispatches to the tasking strategy: "static" (keep the previous
+%   pointing), "random-greedy" (taskSensorsRandomGreedy) or "single-target"
+%   (taskSensorsSingleTarget). strategy defaults to "static".
+%
+%   Inputs:
+%     timestep          - (1,1) index (>= 2: uses the previous pointing)
+%     OBS               - (1,S) observers
+%     strategy          - string
+%     TRG               - (1,M) targets
+%     prevVisibilityMat - (S,M) visibility at the previous step
+%     dirSun            - (3,1) unit Sun direction in ECI
+%     OPTIONS           - greedy options
+%
+%   Known issues:
+%     An unknown strategy name does nothing (sensors keep their pointing).
     if nargin < 7
         OPTIONS = [];
     end

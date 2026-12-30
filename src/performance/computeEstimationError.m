@@ -1,5 +1,20 @@
 function [estimationError, estimationErrorMat, traceError,...
     normalizedEstimationError] = computeEstimationError(timeVec, TRG)
+% COMPUTEESTIMATIONERROR Position estimation errors of the filtered targets.
+%
+%   [meanErr, errMat, meanSqrtTrace, meanNEES] = computeEstimationError(timeVec, TRG)
+%   returns, per step, the mean position error over targets, the error of
+%   each target, the mean sqrt(trace) of the position covariance and the
+%   mean normalised estimation error squared (position only).
+%
+%   Inputs:
+%     TRG - (1,M) targets with .xMat, .xMatEst (N,6) [km, km/s] and .P (6,6,N)
+%
+%   Outputs:
+%     meanErr       - (1,N) [km]
+%     errMat        - (M,N) [km]
+%     meanSqrtTrace - (1,N) [km]
+%     meanNEES      - (1,N) [-]
     estimationError = zeros(size(timeVec));
     traceError = zeros(size(timeVec));
     normalizedEstimationError = zeros(size(timeVec));

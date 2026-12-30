@@ -1,4 +1,18 @@
 function OPTIONS = getStandardGreedyOptions(unconstrained)
+% GETSTANDARDGREEDYOPTIONS Default options of the randomised greedy tasking.
+%
+%   OPTIONS = getStandardGreedyOptions() returns the constrained options:
+%   20 samples, maximum slew 5 deg per step, elevation in [-70, 5] deg,
+%   uncertain target states (10 km), idle in eclipse (lowPower).
+%   OPTIONS = getStandardGreedyOptions(true) returns the unconstrained
+%   options: maximum slew 30 deg, exact target states, no idling.
+%
+%   Fields: nSamples, constrained, maxSlewAngle [rad], minEl, maxEl [rad]
+%   (constrained only), isTargetStateUncertain, lowPower, positionError
+%   [km], velocityError [km/s], valueOfPreviouslyObserved,
+%   optimizeForCompleteNetwork.
+%
+%   See also taskSensorsRandomGreedy, sampleAzElGivenMaxSlewAngle.
     if nargin < 1
         unconstrained = 0;
     end

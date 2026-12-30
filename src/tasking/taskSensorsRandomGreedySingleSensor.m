@@ -1,5 +1,19 @@
 function OBS = taskSensorsRandomGreedySingleSensor...
     (timestep, OBS, TRG, prevObsTrgCrossVisibilityMat, dirSun, OPTIONS)
+% TASKSENSORSRANDOMGREEDYSINGLESENSOR Randomised greedy tasking, one sensor at a time.
+%
+%   OBS = taskSensorsRandomGreedySingleSensor(timestep, OBS, TRG, prevVisibilityMat, dirSun, OPTIONS)
+%   for each observer, evaluates the current pointing and OPTIONS.nSamples-1
+%   random changes (constrained: sampleAzElGivenMaxSlewAngle; otherwise
+%   uniform within +-maxSlewAngle per angle) and keeps the one with the
+%   highest weighted number of visible targets. With OPTIONS.lowPower,
+%   optical observers in eclipse keep their pointing.
+%
+%   Outputs:
+%     OBS - observers with .pointingMat and .pointingAzElMat at `timestep`
+%
+%   Known issues:
+%     The unit-vector check compares all of [r; ra; dec] with 1.
 
     for k = 1:size(OBS, 2)
         if max(size(OBS(k).SensorParameters)) > 1

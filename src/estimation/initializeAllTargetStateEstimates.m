@@ -1,4 +1,10 @@
 function TRG = initializeAllTargetStateEstimates(TRG, timeVec, P_0)
+% INITIALIZEALLTARGETSTATEESTIMATES Initial estimates and covariances.
+%
+%   TRG = initializeAllTargetStateEstimates(TRG, timeVec) sets, for every
+%   target, .xMatEst (N,6) with row 1 equal to the true initial state plus
+%   noise of 1 km / 1 m/s per axis, and .P (6,6,N) with P(:,:,1) diagonal.
+%   TRG = initializeAllTargetStateEstimates(TRG, timeVec, P_0) uses P_0.
     sigma_r = 1;
     sigma_v = sigma_r / 1000;
     if nargin < 3

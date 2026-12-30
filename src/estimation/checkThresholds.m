@@ -1,4 +1,15 @@
 function TRG = checkThresholds(timestep, kTarget, TRG, filterParameters)
+% CHECKTHRESHOLDS Clip the estimation error of one target.
+%
+%   TRG = checkThresholds(timestep, k, TRG) limits each component of the
+%   estimation error at `timestep` to rThreshold (position, 10 km) and
+%   vThreshold (velocity, 0.01 km/s), using the true state.
+%   TRG = checkThresholds(timestep, k, TRG, filterParameters) uses the given
+%   thresholds.
+%
+%   Notes:
+%     Models the support of an existing catalogue: the error
+%     never grows beyond the thresholds. Uses the truth by design.
     if nargin < 4
         filterParameters = getStandardParametersUKF;
     end

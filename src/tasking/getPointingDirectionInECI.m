@@ -1,4 +1,18 @@
 function dirPointing = getPointingDirectionInECI(currentObserver, timestep)
+% GETPOINTINGDIRECTIONINECI Observer pointing direction in ECI at one step.
+%
+%   d = getPointingDirectionInECI(observer, timestep) converts
+%   observer.pointingMat(timestep, :) from observer.pointingFrame ("Local",
+%   "LVLH" or anything else meaning ECI) to ECI. timestep defaults to 1.
+%
+%   Inputs:
+%     observer - struct with .pointingMat (N,3), .pointingFrame, .xMat (N,6)
+%     timestep - (1,1) index
+%
+%   Outputs:
+%     d - (3,1) unit pointing direction in ECI
+%
+%   See also getRotationMatrixLocalToLVLH, getRotationMatrixLVLHToECI.
     if nargin < 2
         timestep = 1;
     end

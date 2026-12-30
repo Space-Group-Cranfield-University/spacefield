@@ -1,5 +1,13 @@
 function [meanWellTrackedEstimationError, meanWellTrackedEstimationErrorVec] = ...
     computeEstimationErrorOverWellTrackedTargets(estimationErrorMat, isWellTrackedMat)
+% COMPUTEESTIMATIONERROROVERWELLTRACKEDTARGETS Mean error over well-tracked targets.
+%
+%   [m, mVec] = computeEstimationErrorOverWellTrackedTargets(errMat, isWellTrackedMat)
+%   returns per step the mean estimation error over the targets marked
+%   well tracked (NaN when none).
+%
+%   Known issues:
+%     The overall mean m is never computed (always 0).
     meanWellTrackedEstimationErrorVec = nan(1, size(isWellTrackedMat, 2));
     meanWellTrackedEstimationError = 0;
     for j = 1:size(isWellTrackedMat, 2)

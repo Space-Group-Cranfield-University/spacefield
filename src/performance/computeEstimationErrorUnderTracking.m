@@ -2,6 +2,20 @@ function [meanEstimationErrorUnderTracking, meanEstimationErrorUnderTrackingVec,
         medianEstimationErrorUnderTracking, medianEstimationErrorUnderTrackingVec] = ...
         computeEstimationErrorUnderTracking...
         (estimationErrorMat, targetVisibilityMat, nFold)
+% COMPUTEESTIMATIONERRORUNDERTRACKING Errors of targets while they are observed.
+%
+%   [meanAll, meanVec, medianAll, medianVec] = computeEstimationErrorUnderTracking(errMat, visMat)
+%   keeps the errors of (target, step) pairs observed by at least one
+%   sensor and returns their mean and median per step and over the run.
+%   [...] = computeEstimationErrorUnderTracking(errMat, visMat, nFold)
+%   requires at least nFold observers.
+%
+%   Inputs:
+%     errMat - (M,N) estimation errors [km]
+%     visMat - (M,N) number of observers seeing each target
+%
+%   Notes:
+%     Zero errors are treated as "not observed" (filtered by EE > 0).
     if nargin < 3
         nFold = 1;
     end

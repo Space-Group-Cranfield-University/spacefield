@@ -1,6 +1,12 @@
 function [wMeanVec, wCovVec, filterParameters] = getWeightsUKF(d, filterParameters)
-    % Notice that for small alpha, due to numerical error, the sum of the
-    % weights is not exactly one.
+% GETWEIGHTSUKF Mean and covariance weights of the unscented transform.
+%
+%   [wMean, wCov, p] = getWeightsUKF(d, p) returns the 2d+1 weights for
+%   dimension d (default 6) and parameters p (default
+%   getStandardParametersUKF), and p with lambda = alpha^2 (d + kappa) - d.
+%
+%   Notes:
+%     For small alpha the weights sum to one only up to round-off.
     if nargin < 2
         filterParameters = getStandardParametersUKF;
     end

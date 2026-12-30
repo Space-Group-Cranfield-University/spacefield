@@ -1,5 +1,18 @@
 function OBS = taskSensorsSingleTarget...
             (timestep, OBS, TRG)
+% TASKSENSORSSINGLETARGET Point every observer at the single target.
+%
+%   OBS = taskSensorsSingleTarget(timestep, OBS, TRG) turns each observer
+%   towards the target, limited to SensorParameters.maxSlewAngle per step
+%   (rotation about the axis normal to the old and new directions).
+%
+%   Inputs:
+%     TRG - (1,1) target (errors for more than one)
+%
+%   Outputs:
+%     OBS - observers with .pointingMat (Local frame) at `timestep`
+%
+%   See also applyRodriguezFormula, getRotationMatrixLocalToECI.
     if size(TRG, 2) > 1
         error("Single target tasking strategy requires a single target. Select target or change tasking options")
     end

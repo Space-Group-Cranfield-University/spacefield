@@ -1,5 +1,21 @@
 function [meanAz, meanEl, stdAz, stdEl] = extractAveragePointingDir(timeVec, OBS)
-    % Mean
+% EXTRACTAVERAGEPOINTINGDIR Mean and spread of the pointing angles over observers.
+%
+%   [meanAz, meanEl, stdAz, stdEl] = extractAveragePointingDir(timeVec, OBS)
+%   returns, per time step, the mean and sample standard deviation of the
+%   azimuth and elevation in OBS(k).pointingAzElMat over all observers.
+%
+%   Inputs:
+%     timeVec - (1,N) time grid (only its length is used)
+%     OBS     - (1,S) observers with .pointingAzElMat (N,2) [rad]
+%
+%   Outputs:
+%     meanAz, meanEl, stdAz, stdEl - (1,N) [rad]
+%
+%   Known issues:
+%     Arithmetic mean of angles: azimuths on both sides of +-pi average
+%     to about 0 and inflate the spread. Row 1 of pointingAzElMat is never
+%     written by the tasking (zeros).
     meanAz = zeros(1, size(timeVec, 2));
     meanEl = zeros(1, size(timeVec, 2));
     for k = 1:size(OBS, 2)

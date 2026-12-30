@@ -1,4 +1,9 @@
 function TRG = extractTracksFromVisibilityMatrix(TRG, targetVisibilityMat)
+% EXTRACTTRACKSFROMVISIBILITYMATRIX Runs of consecutive visibility per target.
+%
+%   TRG = extractTracksFromVisibilityMatrix(TRG, visMat) stores in
+%   TRG(k).track a (K,2) matrix of [first, last] step indices of every run
+%   of visMat(k, :) > 0. A run still open at the end closes at the last step.
     for k = 1:size(TRG, 2)
         tPrev = 0;
         trackIndex = 1;

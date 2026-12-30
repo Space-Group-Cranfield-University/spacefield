@@ -1,7 +1,20 @@
 function OBS = setInitialPointingDirections(timeVec, OBS, raDec0, pointingFrame)
-    % Here we assume z in the inward radial direction and x in the
-    % positive out-of-plane direction for the Local frame. Other options
-    % may be LVLH and ECI.
+% SETINITIALPOINTINGDIRECTIONS Fixed initial pointing for all observers.
+%
+%   OBS = setInitialPointingDirections(timeVec, OBS) points every observer
+%   along [1 0 0] of the "Local" frame for all steps.
+%   OBS = setInitialPointingDirections(timeVec, OBS, raDec0, pointingFrame)
+%   uses the direction with azimuth/elevation raDec0 [rad] in the given
+%   frame ("Local", "LVLH" or "ECI").
+%
+%   The Local frame has z along the inward radial direction and x along
+%   the positive orbit normal (LVLH convention).
+%
+%   Outputs:
+%     OBS - observers with .pointingMat (N,3) and .pointingFrame
+%
+%   Known issues:
+%     N21 .pointingAzElMat is not initialised (row 1 stays zero).
     if nargin < 4
         pointingFrame = "Local";
     end

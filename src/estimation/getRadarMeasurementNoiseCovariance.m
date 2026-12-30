@@ -1,4 +1,13 @@
 function R = getRadarMeasurementNoiseCovariance(xTrg, xObs, D_t, SensorParameters)
+% GETRADARMEASUREMENTNOISECOVARIANCE Radar measurement noise covariance.
+%
+%   R = getRadarMeasurementNoiseCovariance(xTrg, xObs, D_t, SensorParameters)
+%   returns the diagonal covariance of [range; (range rate;) two angles],
+%   with accuracies from getRadarAccuracy at the SNR of the target (or SNR
+%   50 when SensorParameters.uncertaintySNRdependent is false).
+%
+%   Outputs:
+%     R - (3,3) or (4,4) with Doppler [km^2, (km/s)^2, rad^2]
     dr = norm(xTrg(1:3) - xObs(1:3));
     if SensorParameters.uncertaintySNRdependent
         SNR = computeRadarSNR(1000*dr, D_t, SensorParameters);

@@ -1,7 +1,21 @@
 function dirPointingFull = getCompletePointingDirection(dirPointing, pointingDirBody)
-    % Given a pointing direction of a sensor in the Body frame, and the
-    % poitning direction of the spacecraft in the Local frame, outputs 
-    % pointing direction of the sensor in Local frame.
+% GETCOMPLETEPOINTINGDIRECTION Sensor boresight from spacecraft pointing and body offset.
+%
+%   d = getCompletePointingDirection(dirPointing, pointingDirBody) rotates
+%   the sensor direction given in the body frame (azimuth and elevation of
+%   pointingDirBody) by the spacecraft pointing direction dirPointing.
+%
+%   Inputs:
+%     dirPointing     - (3,1) unit spacecraft pointing direction
+%     pointingDirBody - (2,1) sensor [azimuth; elevation] in the body frame [rad]
+%
+%   Outputs:
+%     d - (3,1) unit sensor direction, same frame as dirPointing
+%
+%   Known issues:
+%     N30 (upstream df0e215) azimuth and elevation are read from elements 1
+%     and 2 of [r; ra; dec]: with a zero offset the result is not
+%     dirPointing, so every field-of-view check is wrong.
     pointingVectorBody = convertRaDecToPosition([1, pointingDirBody']');
     pointingAngles = convertPositionToRaDec(dirPointing);
     DCM_BODY2LOCAL_Y = getRotationMatrix_Y(pointingAngles(2))';

@@ -1,4 +1,8 @@
 function [xScaled, P_scaled] = unscaleOutputs(x, P, D)
+% UNSCALEOUTPUTS Undo scaleInputs.
+%
+%   [x, P] = unscaleOutputs(xs, Ps, D) returns D\xs and D\Ps/D' (D
+%   defaults to getStandardScaleMatrix).
     if nargin < 3
         D = getStandardScaleMatrix;
     end

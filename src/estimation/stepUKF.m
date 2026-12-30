@@ -1,4 +1,14 @@
 function [xNext, P_next] = stepUKF(deltaT, xPrev, P_prev, y, f, h, isScaled, D)
+% STEPUKF One unscented Kalman filter step.
+%
+%   [xNext, Pnext] = stepUKF(deltaT, x, P, y, f, h) predicts (x, P) with f
+%   over deltaT and updates with the measurement y and the measurement
+%   function h. The filter runs in scaled coordinates.
+%
+%   Known issues:
+%     No measurement noise covariance input: Pyy contains only the
+%     spread of the predicted measurements plus a 1e-12 jitter, so
+%     measurements are treated as nearly exact.
     if nargin < 7
         isScaled = 1;
         D = getStandardScaleMatrix;

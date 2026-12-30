@@ -1,5 +1,16 @@
 function [xPred, P_pred, X_pred, X_var] = ...
         predictUT(deltaT, xPrev, P_prev, f, wMeanVec, wCovVec, filterParameters, isScaled, D, calledWithinFilter)
+% PREDICTUT Unscented prediction of mean and covariance.
+%
+%   [xPred, Ppred] = predictUT(deltaT, x, P, f) propagates the sigma points
+%   of (x, P) through f, in scaled coordinates (getStandardScaleMatrix),
+%   and adds the process noise getProcessNoiseCovariance(deltaT).
+%   [xPred, Ppred, Xpred, Xvar] = predictUT(deltaT, x, P, f, wMean, wCov, p, isScaled, D, calledWithinFilter)
+%   is the form used by stepUKF (inputs already scaled).
+%
+%   Known issues:
+%     Q is added to the covariance in scaled coordinates, i.e. multiplied
+%     by about 7500^2 in position.
     if nargin < 10
         calledWithinFilter = 0;
     end

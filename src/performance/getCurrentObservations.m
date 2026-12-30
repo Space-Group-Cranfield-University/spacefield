@@ -1,7 +1,9 @@
 function currentObservations = getCurrentObservations(ObsTrgCrossVisibilityMat)
-    % Converts the observer-target cross-visibility matrix (at a single
-    % time step) to a list of observations (for that time step) of the form
-    % currentObservation(k) = (OBS_ID, TRG_ID), k is the observation number
+% GETCURRENTOBSERVATIONS List of (observer, target) pairs at one step.
+%
+%   pairs = getCurrentObservations(V) converts the observer-target
+%   visibility matrix V (S,M) of one step into a (K,2) list of [observer,
+%   target] indices, in column-major order.
     nonZeroIndexesObs = find(ObsTrgCrossVisibilityMat == 1);
     nObs = size(ObsTrgCrossVisibilityMat, 1);
     obsID = mod(nonZeroIndexesObs, nObs);
