@@ -24,6 +24,8 @@ function kep = convertCartToKep(y, mu)
 %     (they printed a message and returned zeros); the singular-orbit
 %     messages are no longer printed. The equatorial AoP and the
 %     circular-orbit anomalies are wrapped to [0, 2 pi).
+%     2026-12-30: orbits with perigee at a node no longer fail with
+%     "Argument of perigee is not real" (rounding).
 %
 %   See also convertKepToCart.
     arguments
@@ -82,13 +84,12 @@ function kep = convertCartToKep(y, mu)
         kep = [a;e;i;OM;om;theta];
         return
     end
+    % Rounding can push the cosine just outside [-1, 1] when perigee is at a node.
+    cosOm = min(max(N*e_vect/(e*norm(N)+eps), -1), 1);
     if e_vect(3) < 0
-        om = 2*pi - acos(N*e_vect/(e*norm(N)+eps));
+        om = 2*pi - acos(cosOm);
     else
-        om = acos(N*e_vect/(e*norm(N)+eps));
-    end
-    if ~isreal(om)
-        error("Argument of perigee is not real")
+        om = acos(cosOm);
     end
     if N(2) < 0
         OM = 2*pi - acos(N(1)/norm(N));

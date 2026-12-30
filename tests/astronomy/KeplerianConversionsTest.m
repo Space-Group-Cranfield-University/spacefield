@@ -141,6 +141,20 @@ classdef KeplerianConversionsTest < matlab.unittest.TestCase
     end
 
     methods (Test)
+        function testCartToKepWithPerigeeAtNode(testCase)
+            % Regression test (rounding made the argument of perigee
+            % complex). Fails if any orbit with perigee at a node raises an
+            % error or does not return to the same Cartesian state.
+            mu = initializeAstronomicalConstants().MU_E;
+            rng(11);
+            for k = 1:2000
+                kep = [6800 + 600*rand; 1e-3; 0.1 + 2.9*rand; 2*pi*rand; pi*(k > 1000); 2*pi*rand];
+                x = convertKepToCart(kep, mu);
+                xBack = convertKepToCart(convertCartToKep(x, mu), mu);
+                testCase.assertEqual(xBack, x, "AbsTol", 1e-3);
+            end
+        end
+
         function testCartToKepErrorsOnZeroRadius(testCase)
             % Regression test (a zero position vector used to print a
             % message and return zeros).
