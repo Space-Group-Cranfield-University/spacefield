@@ -22,12 +22,13 @@ function kep = convertCartToKep(y, mu)
 %   History:
 %     2026-12-30: zero radius and zero angular momentum raise errors
 %     (they printed a message and returned zeros); the singular-orbit
-%     messages are no longer printed. the equatorial AoP and the
+%     messages are no longer printed. The equatorial AoP and the
 %     circular-orbit anomalies are wrapped to [0, 2 pi).
 %
 %   See also convertKepToCart.
-    if nargin < 2
-        mu = initializeAstronomicalConstants().MU_E;
+    arguments
+        y
+        mu = initializeAstronomicalConstants().MU_E
     end
     % WARNING: Function does NOT handle singularity at i = 90 deg
     r = y(1:3,1);

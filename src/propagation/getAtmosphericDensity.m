@@ -32,11 +32,10 @@ function rho = getAtmosphericDensity(x, densityModel, CONST)
 %
 %   See also getPerturbationDrag, atmosnrlmsise00.
     % NRLMSIS-00 requires the Aerospace Toolbox
-    if nargin < 2
-        densityModel = "NRLMSIS-00";
-    end
-    if nargin < 3
-        CONST = initializeAstronomicalConstants;
+    arguments
+        x
+        densityModel = "NRLMSIS-00"
+        CONST = initializeAstronomicalConstants
     end
     switch densityModel
         case "ISA"

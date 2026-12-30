@@ -22,11 +22,14 @@ function bool = isTargetVisibleToConstellation_FOV(rTrg, rObsMat, dirPointingMat
 %     call failed. R_H comes from SensorParameters.R_H.
 %
 %   See also isTargetVisibleToObserver_FOV.
-    if nargin < 7
-        SensorParameters = getReducedSensorParameters;
-    end
-    if nargin < 6
-        nFold = 1;
+    arguments
+        rTrg
+        rObsMat
+        dirPointingMat
+        dirSun
+        D_t
+        nFold = 1
+        SensorParameters = getReducedSensorParameters
     end
     bool = 0;
     nVisible = 0;

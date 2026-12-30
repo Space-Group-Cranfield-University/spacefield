@@ -10,8 +10,11 @@ function TRG = checkThresholds(timestep, kTarget, TRG, filterParameters)
 %   Notes:
 %     Models the support of an existing catalogue: the error
 %     never grows beyond the thresholds. Uses the truth by design.
-    if nargin < 4
-        filterParameters = getStandardParametersUKF;
+    arguments
+        timestep
+        kTarget
+        TRG
+        filterParameters = getStandardParametersUKF
     end
     EE = TRG(kTarget).xMatEst(timestep, :) - TRG(kTarget).xMat(timestep, :);
     for k = 1:3

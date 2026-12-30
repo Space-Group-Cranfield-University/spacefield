@@ -26,29 +26,16 @@ function f = plotMeanVisibilityMap...
 %     f        - figure handle
 %
 %   See also getVisibilityGrid, plotVisibilityMap.
-    if nargin < 9
-        n_t_ground_track = 50;
-    end
-    if nargin < 8
-        N_radec = 2*1e2;
-    end
-    if nargin < 7
-        plotGroundTracksFlag = 0;
-    end
-    if nargin < 2
-        OBS = initializeWalkerConstellation;
-    end
-    if nargin < 6
-        SensorParameters = getReducedSensorParameters;
-    end
-    if nargin < 5
-        D_trg = 1;
-    end
-    if nargin < 4
-        h_trg = 800;
-    end
-    if nargin < 3
-        dirSun = [-1 0 0]';
+    arguments
+        timeVec
+        OBS = initializeWalkerConstellation
+        dirSun = [-1 0 0]'
+        h_trg = 800
+        D_trg = 1
+        SensorParameters = getReducedSensorParameters
+        plotGroundTracksFlag = 0
+        N_radec = 2*1e2
+        n_t_ground_track = 50
     end
     meanVisibilityMat = 0;
     if ~isfield(OBS, "GND")

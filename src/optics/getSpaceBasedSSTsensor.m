@@ -18,10 +18,9 @@ function CAMERA = getSpaceBasedSSTsensor(sensorName)
 %     https://www.spacesymposium.org/wp-content/uploads/2017/10/M.Ackermann_31st_Space_Symposium_Tech_Track_paper.pdf
 %
 %   See also getStandardCamera, getStarTracker.
-    if nargin < 1
-        sensorName = "";
+    arguments
+        sensorName = ""
     end
-
     switch sensorName
         case "Sapphire"
             CAMERA = getSpaceBasedSST_Sapphire();

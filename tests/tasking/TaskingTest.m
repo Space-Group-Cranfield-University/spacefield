@@ -79,7 +79,7 @@ classdef TaskingTest < matlab.unittest.TestCase
     methods (Test)  % regression tests for fixed bugs
         function testBodyOffsetZeroKeepsPointingDirection(testCase)
             % Fails if a sensor with zero body offset does not point along
-            % the spacecraft pointing direction (regression test, upstream
+            % the spacecraft pointing direction (regression test, earlier
             % df0e215: azimuth and elevation read from the wrong elements of
             % [r; ra; dec], so every FOV check uses a wrong direction).
             rng(5);

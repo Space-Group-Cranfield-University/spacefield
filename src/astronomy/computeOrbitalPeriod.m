@@ -15,8 +15,9 @@ function orbitalPeriod = computeOrbitalPeriod(a, mu)
 %     2026-12-30: element-wise power a.^1.5 (a^1.5 errored on vectors).
 %
 %   See also getMeanMotion.
-    if nargin < 2
-        mu = initializeAstronomicalConstants().MU_E;
+    arguments
+        a
+        mu = initializeAstronomicalConstants().MU_E
     end
     orbitalPeriod = 2*pi / sqrt(mu) * a.^1.5;
 

@@ -23,14 +23,11 @@ function Parameters = ...
 %                  (initializeWalkerConstellation input)
 %
 %   See also sampleFromBounds, coverageAnalysisPareto.
-    if nargin < 4
-        excludeSingleOrbits = 1;
-    end
-    if nargin < 3
-        hBounds = 460;
-    end
-    if nargin < 2
-        inBounds = [pi/2 - pi/6, pi/2];
+    arguments
+        nSatBounds
+        inBounds = [pi/2 - pi/6, pi/2]
+        hBounds = 460
+        excludeSingleOrbits = 1
     end
     isPrime = 1;
     while isPrime

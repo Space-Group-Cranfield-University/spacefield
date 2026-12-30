@@ -27,8 +27,12 @@ function timeSinceLastGroundPacket = getTimeSinceLastGroundPacket(timeVec, OBS, 
 %     multi-hop chain may need several steps (order-dependent).
 %
 %   See also getRotationMatrixECEFToECI, isAboveTheHorizon.
-    if nargin < 5
-        CONST = initializeAstronomicalConstants;
+    arguments
+        timeVec
+        OBS
+        stationMat
+        OPTIONS
+        CONST = initializeAstronomicalConstants
     end
     % Requires propagated observers and station locations
     deltaT = timeVec(2) - timeVec(1);

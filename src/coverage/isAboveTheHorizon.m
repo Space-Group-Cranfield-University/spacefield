@@ -23,11 +23,11 @@ function flag = isAboveTheHorizon(rObs, rTrg, alpha_e, R)
 %     networks.
 %
 %   See also isTargetVisibleToObserver_FOR.
-    if nargin < 4
-        R = 6371;
-    end
-    if nargin < 3
-        alpha_e = deg2rad(25);
+    arguments
+        rObs
+        rTrg
+        alpha_e = deg2rad(25)
+        R = 6371
     end
     rObsNorm = norm(rObs);
     theta_e = asin( R / rObsNorm );

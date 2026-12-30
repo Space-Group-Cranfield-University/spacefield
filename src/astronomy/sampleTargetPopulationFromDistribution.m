@@ -22,13 +22,12 @@ function rTrgAugmentedMat = sampleTargetPopulationFromDistribution(nTrg, fileNam
 %     geometric coverage.
 %
 %   See also estimateGeometricCoverage, sampleTargetPopulationFromCelestrak.
-    if nargin < 3
-        dataFolder = 'data';
+    arguments
+        nTrg
+        fileNames
+        dataFolder = 'data'
+        R_E = 6371
     end
-    if nargin < 4
-        R_E = 6371;
-    end
-    
     [AltitudeData, DeclinationData, SizeData] = loadMasterDistributions(fileNames, dataFolder);
     AltitudeData{:,2} = AltitudeData{:,2}/sum(AltitudeData{:,2});
     DeclinationData{:,2} = DeclinationData{:,2}/sum(DeclinationData{:,2});

@@ -13,8 +13,9 @@ function bestGndLocationMat = searchOptimalRadarNetwork(N, OPTIONS)
 %                          network gives positive coverage)
 %
 %   See also getStandardRadarSearchOptions, initializeGroundNetwork.
-    if nargin < 2
-        OPTIONS = getStandardRadarSearchOptions;
+    arguments
+        N
+        OPTIONS = getStandardRadarSearchOptions
     end
     nRuns = OPTIONS.nRuns;
     RadarParameters = OPTIONS.RadarParameters;

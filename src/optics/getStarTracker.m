@@ -18,10 +18,9 @@ function CAMERA = getStarTracker(starTracker)
 %     https://iopscience.iop.org/article/10.1088/1742-6596/2526/1/012119
 %
 %   See also getStandardCamera, getSpaceBasedSSTsensor.
-    if nargin < 1
-        starTracker = "";
+    arguments
+        starTracker = ""
     end
-
     switch starTracker
         case "Filho"
             CAMERA = getStarTrackerFilho();

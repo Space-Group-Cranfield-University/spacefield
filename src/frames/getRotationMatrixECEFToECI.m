@@ -20,8 +20,9 @@ function DCM = getRotationMatrixECEFToECI(time, CONST)
 %     neglected.
 %
 %   See also getRotationMatrixLVLHToECI, propagateGroundNetwork.
-    if nargin < 2
-        CONST = initializeAstronomicalConstants;
+    arguments
+        time
+        CONST = initializeAstronomicalConstants
     end
     OM = CONST.OM_E;
     theta = OM * time;

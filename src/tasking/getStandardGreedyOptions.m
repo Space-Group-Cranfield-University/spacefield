@@ -13,8 +13,8 @@ function OPTIONS = getStandardGreedyOptions(unconstrained)
 %   optimizeForCompleteNetwork.
 %
 %   See also taskSensorsRandomGreedy, sampleAzElGivenMaxSlewAngle.
-    if nargin < 1
-        unconstrained = 0;
+    arguments
+        unconstrained = 0
     end
     OPTIONS.nSamples = 20;
     if unconstrained

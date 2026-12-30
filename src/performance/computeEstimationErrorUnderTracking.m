@@ -16,8 +16,10 @@ function [meanEstimationErrorUnderTracking, meanEstimationErrorUnderTrackingVec,
 %
 %   Notes:
 %     Zero errors are treated as "not observed" (filtered by EE > 0).
-    if nargin < 3
-        nFold = 1;
+    arguments
+        estimationErrorMat
+        targetVisibilityMat
+        nFold = 1
     end
     targetVisibilityMat = (targetVisibilityMat >= nFold);
     estimationErrorMat = estimationErrorMat .* targetVisibilityMat;

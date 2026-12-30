@@ -19,8 +19,9 @@ function SATCAT = importLEOData(importDirectory, fileName)
 %     2026-12-30: turned from a script (which needed importDirectory in
 %     the workspace and left SATCAT there) into a function; the path is
 %     built with fullfile so it works outside Windows.
-    if nargin < 2
-        fileName = "satcat-undecayed-leo-no-starlink.csv";
+    arguments
+        importDirectory
+        fileName = "satcat-undecayed-leo-no-starlink.csv"
     end
 opts = delimitedTextImportOptions("NumVariables", 24);
 

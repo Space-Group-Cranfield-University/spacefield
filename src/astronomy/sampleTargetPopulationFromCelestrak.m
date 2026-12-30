@@ -32,14 +32,13 @@ function TRG = sampleTargetPopulationFromCelestrak(N_t, DATA, sizeFileName, data
 %     (0.106 m), which importSizeData skipped before.
 %
 %   See also sampleTargetPopulationFromDistribution, importSizeData.
-    if nargin < 6
-        R = initializeAstronomicalConstants().R_E;
-    end
-    if nargin < 5
-        MU = initializeAstronomicalConstants().MU_E;
-    end
-    if nargin < 4
-        dataFolder = "data";
+    arguments
+        N_t
+        DATA
+        sizeFileName
+        dataFolder = "data"
+        MU = initializeAstronomicalConstants().MU_E
+        R = initializeAstronomicalConstants().R_E
     end
     if isnumeric(sizeFileName)
         sizeSample = sizeFileName * ones(1, N_t);

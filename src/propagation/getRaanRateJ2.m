@@ -12,8 +12,9 @@ function dOm = getRaanRateJ2(kep, CONST)
 %     dOm   - (1,1) RAAN rate [rad/s]
 %
 %   See also getAopRateJ2, getPerturbationJ2, propagateConstellation.
-    if nargin < 2
-        CONST =  initializeAstronomicalConstants;
+    arguments
+        kep
+        CONST = initializeAstronomicalConstants
     end
     n = getMeanMotion(kep(1), CONST.MU_E);
     dOm = - 1.5 * CONST.J2 * CONST.R_E_NORAD^2 * n * cos(kep(3)) /  ( kep(1) * (1 - kep(2)^2) )^2;

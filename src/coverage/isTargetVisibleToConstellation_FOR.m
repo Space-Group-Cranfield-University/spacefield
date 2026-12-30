@@ -16,11 +16,13 @@ function bool = isTargetVisibleToConstellation_FOR(rTrg, rObsMat, dirSun, D_t, n
 %     bool             - 1 if at least nFold observers see the target
 %
 %   See also isTargetVisibleToObserver_FOR, estimateGeometricCoverage.
-    if nargin < 6
-        SensorParameters = getReducedSensorParameters;
-    end
-    if nargin < 5
-        nFold = 1;
+    arguments
+        rTrg
+        rObsMat
+        dirSun
+        D_t
+        nFold = 1
+        SensorParameters = getReducedSensorParameters
     end
     bool = 0;
     nVisible = 0;

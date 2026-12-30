@@ -9,8 +9,9 @@ function Q = getProcessNoiseCovariance(deltaT, sigmaAcceleration)
 %
 %   Outputs:
 %     Q - (6,6) [km^2, km^2/s, km^2/s^2]
-    if nargin < 2
-        sigmaAcceleration = 5*1e-7; % compatible with high LEO drag
+    arguments
+        deltaT
+        sigmaAcceleration = 5*1e-7
     end
     Q = sigmaAcceleration^2 * ...
         [deltaT^4*eye(3)/4, deltaT^3*eye(3)/2; ...

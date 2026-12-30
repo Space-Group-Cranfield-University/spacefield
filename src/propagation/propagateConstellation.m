@@ -30,11 +30,11 @@ function Constellation = propagateConstellation(timeVec, Constellation, includeJ
 %     and a CONST input was ignored.
 %
 %   See also initializeWalkerConstellation, getRaanRateJ2, convertKepToCart.
-    if nargin < 3
-        includeJ2 = 1;
-    end
-    if nargin < 4
-        CONST = initializeAstronomicalConstants;
+    arguments
+        timeVec
+        Constellation
+        includeJ2 = 1
+        CONST = initializeAstronomicalConstants
     end
     if includeJ2
         Constellation = propagateConstellationJ2(timeVec, Constellation, CONST);

@@ -3,8 +3,9 @@ function OBS = setConstellationSensors(OBS, SensorParameters)
 %
 %   OBS = setConstellationSensors(OBS) uses getReducedSensorParameters.
 %   OBS = setConstellationSensors(OBS, SensorParameters)
-    if nargin < 2
-        SensorParameters = getReducedSensorParameters;
+    arguments
+        OBS
+        SensorParameters = getReducedSensorParameters
     end
     for k = 1:size(OBS, 2)
         OBS(k).SensorParameters = SensorParameters;

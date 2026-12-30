@@ -13,8 +13,9 @@ function dirPointing = getPointingDirectionInECI(currentObserver, timestep)
 %     d - (3,1) unit pointing direction in ECI
 %
 %   See also getRotationMatrixLocalToLVLH, getRotationMatrixLVLHToECI.
-    if nargin < 2
-        timestep = 1;
+    arguments
+        currentObserver
+        timestep = 1
     end
     pointingDir = currentObserver.pointingMat(timestep, :)';
     if strcmp(currentObserver.pointingFrame, "Local")

@@ -30,29 +30,16 @@ function coverage = estimateGeometricCoverage(rObsMat, dirSun, nTrg, nFold, Sens
 %
 %   See also sampleTargetPopulationFromDistribution,
 %   isTargetVisibleToConstellation_FOR, integrateMonteCarlo.
-    if nargin < 9
-        dataFolder = 'data';
-    end
-    if nargin < 8
-        fileNames = "esa-master-2024-leo-"+["altitude", "declination", "size-above-10-cm"];
-    end
-    if nargin < 7
-        CONST = initializeAstronomicalConstants();
-    end
-    if nargin < 6
-        D_trg = 0;
-    end
-    if nargin < 5
-        SensorParameters = getReducedSensorParameters;
-    end
-    if nargin < 4
-        nFold = 1;
-    end
-    if nargin < 3
-        nTrg = 1e4;
-    end
-    if nargin < 2
-        dirSun = [-1, 0, 0]';
+    arguments
+        rObsMat
+        dirSun = [-1, 0, 0]'
+        nTrg = 1e4
+        nFold = 1
+        SensorParameters = getReducedSensorParameters
+        D_trg = 0
+        CONST = initializeAstronomicalConstants()
+        fileNames = "esa-master-2024-leo-"+["altitude", "declination", "size-above-10-cm"]
+        dataFolder = 'data'
     end
     rTrgAugmentedMat = sampleTargetPopulationFromDistribution(nTrg, fileNames, dataFolder, CONST.R_E);
     if ~D_trg

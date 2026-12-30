@@ -3,8 +3,10 @@ function [xScaled, P_scaled] = unscaleOutputs(x, P, D)
 %
 %   [x, P] = unscaleOutputs(xs, Ps, D) returns D\xs and D\Ps/D' (D
 %   defaults to getStandardScaleMatrix).
-    if nargin < 3
-        D = getStandardScaleMatrix;
+    arguments
+        x
+        P
+        D = getStandardScaleMatrix
     end
     xScaled = D \ x;
     P_scaled = D \ P / (D');

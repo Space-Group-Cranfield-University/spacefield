@@ -31,8 +31,8 @@ function RadarParameters = getStandardRadar(radarType)
 %     https://en.wikipedia.org/wiki/AN/FPS-16_Instrumentation_Radar
 %
 %   See also computeRadarSNR, getRadarAccuracy, initializeGroundNetwork.
-    if nargin < 1
-        radarType = "tracking";
+    arguments
+        radarType = "tracking"
     end
     CONST = initializeAstronomicalConstants;
     RadarParameters.sensorType = "radar";

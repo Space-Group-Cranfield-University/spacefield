@@ -21,8 +21,13 @@ function bool = isTargetVisibleToObserver_FOV(rTrg, rObs, dirPointing, dirSun, D
 %
 %   See also isWithinFOV, isTargetVisibleToObserver_FOR,
 %   getCompletePointingDirection.
-    if nargin < 6
-        SensorParameters = getReducedSensorParameters;
+    arguments
+        rTrg
+        rObs
+        dirPointing
+        dirSun
+        D_t
+        SensorParameters = getReducedSensorParameters
     end
     bool = 0;
     if ~isfield(SensorParameters, "pointingDirBody")

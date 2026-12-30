@@ -39,27 +39,16 @@ function SNR = computeOpticalSNR(tau, deltaR, A_t, v_t, alpha, CAMERA, TRG_DATA,
 %
 %   See also computeTransmittedPower, computeOpticalSignal,
 %   computeOpticalNoise, estimateStreakLengthWidth.
-    if nargin < 8
-        CONST = initializeAstronomicalConstants;
+    arguments
+        tau
+        deltaR
+        A_t
+        v_t = 1e4
+        alpha = 0
+        CAMERA = getStandardCamera
+        TRG_DATA = getStandardTargetReflectivityData
+        CONST = initializeAstronomicalConstants
     end
-
-    if nargin < 7
-        TRG_DATA = getStandardTargetReflectivityData;
-    end
-
-    if nargin < 6
-        CAMERA = getStandardCamera;
-    end
-
-    if nargin < 5
-        alpha = 0;
-    end
-
-    if nargin < 4
-        % average relative velocity in LEO is approx. 10 km/s
-        v_t = 1e4;
-    end
-
     H       = CONST.H_SOLAR;
     D       = CAMERA.D;
     Q       = CAMERA.Q;

@@ -25,8 +25,12 @@ function [TRG, nWellTracked, nWellTrackedVec, isWellTrackedMat] = ...
 %   Notes:
 %     Track length here is (samples) * deltaT; computeTrackQualityMetrics
 %     uses (last - first) * deltaT.
-    if nargin < 5
-        minTrackLength = 4 * deltaT;
+    arguments
+        TRG
+        targetVisibilityMat
+        bestAvailableSensor
+        deltaT
+        minTrackLength = 4 * deltaT
     end
     TRG = extractTracksFromVisibilityMatrix(TRG, targetVisibilityMat);
     isWellTrackedMat = zeros(size(targetVisibilityMat));

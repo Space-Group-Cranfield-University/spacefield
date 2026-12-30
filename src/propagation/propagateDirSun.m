@@ -29,10 +29,11 @@ function dirSunMat = propagateDirSun(timeVec, dirSun0, Constants)
     % ECL   : ecliptic frame (inertial, ecliptic plane)
     % HCI   : heliocentric inertial frame (inertial, equatorial plane)
     % ECI   : Earth-centred inertial frame
-    if nargin < 3
-        Constants = initializeAstronomicalConstants;
+    arguments
+        timeVec
+        dirSun0
+        Constants = initializeAstronomicalConstants
     end
-
     th = Constants.ECL; % obliquity: ecliptic to equatorial is a +23.4 deg rotation about x
     N_t = size(timeVec, 2);
 

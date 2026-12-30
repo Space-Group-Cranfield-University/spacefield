@@ -15,8 +15,12 @@ function nVisible = countVisibilityFOR(rTrg, rObsMat, dirSun, D_t, SensorParamet
 %     nVisible         - number of observers that see the target
 %
 %   See also isTargetVisibleToObserver_FOR, getVisibilityGrid.
-    if nargin < 5
-        SensorParameters = getReducedSensorParameters;
+    arguments
+        rTrg
+        rObsMat
+        dirSun
+        D_t
+        SensorParameters = getReducedSensorParameters
     end
     nVisible = 0;
     for k = 1:size(rObsMat, 1)

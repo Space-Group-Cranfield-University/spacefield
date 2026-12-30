@@ -17,8 +17,9 @@ function n = getMeanMotion(a, mu)
 %     inputs must be scalar.
 %
 %   See also computeOrbitalPeriod.
-    if nargin < 2
-        mu = initializeAstronomicalConstants().MU_E;
+    arguments
+        a
+        mu = initializeAstronomicalConstants().MU_E
     end
     if max(size(a)) == 6
         n = sqrt(mu / a(1)^3);

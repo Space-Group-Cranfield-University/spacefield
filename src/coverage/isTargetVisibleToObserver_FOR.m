@@ -20,8 +20,12 @@ function bool = isTargetVisibleToObserver_FOR(rTrg, rObs, dirSun, D_t, SensorPar
 %     bool             - 1 if visible
 %
 %   See also isEclipsed, isAboveTheHorizon, isSunExcluded, isScatteringWeak.
-    if nargin < 5
-        SensorParameters = getReducedSensorParameters();
+    arguments
+        rTrg
+        rObs
+        dirSun
+        D_t
+        SensorParameters = getReducedSensorParameters()
     end
     bool = 0;
     if SensorParameters.sensorType == "optical" && isEclipsed(rTrg, dirSun, SensorParameters.R_H)

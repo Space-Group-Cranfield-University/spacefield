@@ -26,26 +26,15 @@ function RESULTS = coverageAnalysisPareto(nConstellations, nFold, nSatBounds, in
 %     (plain toc on parfor workers has no matching tic).
 %
 %   See also getSeasonalCoverage, estimateParetoFrontier.
-    if nargin < 8
-        n_t_day = 3;
-    end
-    if nargin < 7
-        n_t_season = 4;
-    end
-    if nargin < 6
-        excludeSingleOrbits = 1;
-    end
-    if nargin < 5
-        hBounds = 460;
-    end
-    if nargin < 4
-        inBounds = [pi/2 - pi/6, pi/2];
-    end
-    if nargin < 3
-        nSatBounds = [2 100];
-    end
-    if nargin < 2
-        nFold = 1;
+    arguments
+        nConstellations
+        nFold = 1
+        nSatBounds = [2 100]
+        inBounds = [pi/2 - pi/6, pi/2]
+        hBounds = 460
+        excludeSingleOrbits = 1
+        n_t_season = 4
+        n_t_day = 3
     end
     dirSun0 = [-1 0 0]';
     nSat = zeros(1, nConstellations);

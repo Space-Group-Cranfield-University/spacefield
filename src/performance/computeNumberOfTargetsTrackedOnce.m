@@ -9,8 +9,9 @@ function [nTrackedTargets, nTrackedTargetsVec] = computeNumberOfTargetsTrackedOn
 %
 %   Notes:
 %     n depends on the run length (mean of a growing curve).
-    if nargin < 2
-        nMeasurements = 1;
+    arguments
+        targetVisibilityMat
+        nMeasurements = 1
     end
     seenSoFar = cummax(double(targetVisibilityMat >= nMeasurements), 2);
     nTrackedTargetsVec = sum(seenSoFar, 1);

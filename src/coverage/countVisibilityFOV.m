@@ -21,8 +21,13 @@ function nVisible = countVisibilityFOV(rTrg, rObsMat, dirPointingMat, dirSun, D_
 %     counter). R_H is now taken from SensorParameters.R_H.
 %
 %   See also isTargetVisibleToObserver_FOV, countVisibilityFOR.
-    if nargin < 6
-        SensorParameters = getReducedSensorParameters;
+    arguments
+        rTrg
+        rObsMat
+        dirPointingMat
+        dirSun
+        D_t
+        SensorParameters = getReducedSensorParameters
     end
     nVisible = 0;
     for k = 1:size(rObsMat, 1)

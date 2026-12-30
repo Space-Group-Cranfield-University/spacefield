@@ -19,8 +19,10 @@ function xNext = stepKeplerian(xPrev, deltaT, mu)
 %     KeplerianConversionsTest). Used as the UKF process model.
 %
 %   See also convertCartToKep, convertKepToCart, convertAnomalyM2E.
-    if nargin < 3
-        mu = initializeAstronomicalConstants().MU_E;
+    arguments
+        xPrev
+        deltaT
+        mu = initializeAstronomicalConstants().MU_E
     end
     kepPrev = convertCartToKep(xPrev, mu);
     n = getMeanMotion(kepPrev(1), mu);

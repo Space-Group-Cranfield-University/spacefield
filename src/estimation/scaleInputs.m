@@ -3,8 +3,10 @@ function [xScaled, P_scaled] = scaleInputs(x, P, D)
 %
 %   [xs, Ps] = scaleInputs(x, P, D) returns D*x and D*P*D' (D defaults to
 %   getStandardScaleMatrix).
-    if nargin < 3
-        D = getStandardScaleMatrix;
+    arguments
+        x
+        P
+        D = getStandardScaleMatrix
     end
     xScaled = D * x;
     P_scaled = D * P * D';

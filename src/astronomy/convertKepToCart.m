@@ -17,10 +17,10 @@ function cart = convertKepToCart(kep, mu)
 %     (KeplerianConversionsTest).
 %
 %   See also convertCartToKep.
-    if nargin < 2
-        mu = initializeAstronomicalConstants().MU_E;
+    arguments
+        kep
+        mu = initializeAstronomicalConstants().MU_E
     end
-
     a = kep(1); % semi-major axis [km]
     e = kep(2); % eccentricity [-]
     i = kep(3); % inclination [rad]

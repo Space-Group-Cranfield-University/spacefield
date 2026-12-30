@@ -7,11 +7,9 @@ function [wMeanVec, wCovVec, filterParameters] = getWeightsUKF(d, filterParamete
 %
 %   Notes:
 %     For small alpha the weights sum to one only up to round-off.
-    if nargin < 2
-        filterParameters = getStandardParametersUKF;
-    end
-    if nargin < 1
-        d = 6;
+    arguments
+        d = 6
+        filterParameters = getStandardParametersUKF
     end
     filterParameters.lambda     =  - d + filterParameters.alpha^2 * ...
                                 (d + filterParameters.kappa);

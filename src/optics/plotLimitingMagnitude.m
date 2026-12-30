@@ -10,17 +10,11 @@ function [] = plotLimitingMagnitude(tau, SNR_threshold, CAMERA, N)
 %   threshold.
 %
 %   See also estimateLimitingMagnitude.
-    if nargin < 4
-        N = 1e3;
-    end
-    if nargin < 3
-        CAMERA = getStandardCamera();
-    end
-    if nargin < 2
-        SNR_threshold = 5;
-    end
-    if nargin < 1
-        tau = 0.1;
+    arguments
+        tau = 0.1
+        SNR_threshold = 5
+        CAMERA = getStandardCamera()
+        N = 1e3
     end
     sampleExp = @(p) 10.^(p(1) + rand*(p(2)-p(1)));
     deltaRvecExp = [3 7];

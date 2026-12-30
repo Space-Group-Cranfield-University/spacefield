@@ -20,14 +20,12 @@ function [meanCoverage, varCoverage, dailyCoverageVec] = getDailyCoverage(timeVe
 %     dailyCoverageVec          - (1,N) coverage per step
 %
 %   See also estimateGeometricCoverage, getSeasonalCoverage.
-    if nargin < 4
-        nFold = 1;
-    end
-    if nargin < 3
-        dirSun = [-1, 0, 0]';
-    end
-    if nargin < 5
-        nSamples = 1e4;
+    arguments
+        timeVecDay
+        OBS
+        dirSun = [-1, 0, 0]'
+        nFold = 1
+        nSamples = 1e4
     end
     if ~isfield(OBS, "xMat") && OBS(1).SensorParameters.sensorType == "optical"
         OBS = propagateConstellation(timeVecDay, OBS);

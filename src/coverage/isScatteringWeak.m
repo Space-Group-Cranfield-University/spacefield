@@ -25,8 +25,13 @@ function flag = isScatteringWeak(rObs, rTrg, dirSun, A_t, SensorParameters, isCr
 %     left unassigned).
 %
 %   See also computeApparentMagnitude, computeRadarSNR.
-    if nargin < 6
-        isCrossSection = 0;
+    arguments
+        rObs
+        rTrg
+        dirSun
+        A_t
+        SensorParameters
+        isCrossSection = 0
     end
     if ~isCrossSection
         D_t = A_t;

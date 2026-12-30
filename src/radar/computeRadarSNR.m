@@ -25,11 +25,11 @@ function SNR = computeRadarSNR(dr, D_t, RadarParameters, CONST)
 %     2026-12-30: cap applied element-wise (dr and D_t may be arrays).
 %
 %   See also computeTrackingRadarSNR, computeFenceRadarSNR, isScatteringWeak.
-    if nargin < 4
-        CONST = initializeAstronomicalConstants;
-    end
-    if nargin < 3
-        RadarParameters = getStandardRadar;
+    arguments
+        dr
+        D_t
+        RadarParameters = getStandardRadar
+        CONST = initializeAstronomicalConstants
     end
     if RadarParameters.radarType == "tracking"
         SNR = computeTrackingRadarSNR(RadarParameters.deltaT, dr, D_t, RadarParameters, CONST);

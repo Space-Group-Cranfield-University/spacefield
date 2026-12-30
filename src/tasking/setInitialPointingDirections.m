@@ -13,11 +13,11 @@ function OBS = setInitialPointingDirections(timeVec, OBS, raDec0, pointingFrame)
 %   Outputs:
 %     OBS - observers with .pointingMat (N,3), .pointingAzElMat (N,2)
 %           [rad] and .pointingFrame
-    if nargin < 4
-        pointingFrame = "Local";
-    end
-    if nargin < 3
-        raDec0 = [0, 0]';
+    arguments
+        timeVec
+        OBS
+        raDec0 = [0, 0]'
+        pointingFrame = "Local"
     end
     pointingDir = convertRaDecToPosition(1, raDec0(1), raDec0(2));
     for k = 1:size(OBS, 2)

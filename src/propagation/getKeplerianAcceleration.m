@@ -12,8 +12,9 @@ function a = getKeplerianAcceleration(x, CONST)
 %     a     - (3,1) ECI acceleration [km/s^2]
 %
 %   See also buildAccelerationModel, getPerturbationJ2, getPerturbationDrag.
-    if nargin < 2
-        CONST = initializeAstronomicalConstants;
+    arguments
+        x
+        CONST = initializeAstronomicalConstants
     end
     a = - CONST.MU_E / norm(x(1:3))^3 .* x(1:3, 1);
 end

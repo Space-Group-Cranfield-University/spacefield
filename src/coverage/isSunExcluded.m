@@ -17,8 +17,11 @@ function bool = isSunExcluded(rObs, rTrg, dirSun, alpha_s)
 %     bool       - true if the Sun does not blind the sensor
 %
 %   See also isEclipsed, isTargetVisibleToObserver_FOR.
-    if nargin < 4
-        alpha_s = deg2rad(25);
+    arguments
+        rObs
+        rTrg
+        dirSun
+        alpha_s = deg2rad(25)
     end
     bool = 1;
     if isEclipsed(rObs, dirSun)

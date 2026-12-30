@@ -31,8 +31,9 @@ function [ConstellationParameters, bestCoverageValue] = ...
 %     (a tie used to return several).
 %
 %   See also searchOptimalRadarNetwork, coverageAnalysisPareto.
-    if nargin < 2
-        OPTIONS = getStandardConstellationSearchOptions;
+    arguments
+        N
+        OPTIONS = getStandardConstellationSearchOptions
     end
     % Parameter extraction
     dN = OPTIONS.dN;

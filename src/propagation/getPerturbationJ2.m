@@ -20,8 +20,9 @@ function a = getPerturbationJ2(x, CONST)
 %   J2 acceleration in Cartesian coordinates.
 %
 %   See also buildAccelerationModel, getRaanRateJ2.
-    if nargin < 2
-        CONST = initializeAstronomicalConstants;
+    arguments
+        x
+        CONST = initializeAstronomicalConstants
     end
     R_e = CONST.R_E_NORAD;
     rNorm = norm(x(1:3));

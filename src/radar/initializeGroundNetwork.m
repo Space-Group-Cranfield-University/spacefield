@@ -18,8 +18,10 @@ function [GND, rObsMat] = initializeGroundNetwork(gndLocationMat, SensorParamete
 %     rMat    - (S,3) ECI positions at t_0 [km]
 %
 %   See also propagateGroundNetwork, getRandomGroundLocations.
-    if nargin < 3
-        t_0 = 0;
+    arguments
+        gndLocationMat
+        SensorParameters
+        t_0 = 0
     end
     R = initializeAstronomicalConstants().R_E;
     OM = initializeAstronomicalConstants().OM_E;

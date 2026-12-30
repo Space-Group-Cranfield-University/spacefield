@@ -20,29 +20,15 @@ function f = plotVisibilityMap(OBS, dirSun, h_trg, D_trg, SensorParameters, rObs
 %     f       - figure handle
 %
 %   See also getVisibilityGrid, plotMeanVisibilityMap.
-    if nargin < 8
-        n_t = 50;
-    end
-    if nargin < 7
-        N_radec = 2*1e2;
-    end
-    if nargin < 1
-        OBS = initializeWalkerConstellation;
-    end
-    if nargin < 6
-        rObsMat = getConstellationPositionMatrix(OBS);
-    end
-    if nargin < 5
-        SensorParameters = getReducedSensorParameters;
-    end
-    if nargin < 4
-        D_trg = 1;
-    end
-    if nargin < 3
-        h_trg = 800;
-    end
-    if nargin < 2
-        dirSun = [-1 0 0]';
+    arguments
+        OBS = initializeWalkerConstellation
+        dirSun = [-1 0 0]'
+        h_trg = 800
+        D_trg = 1
+        SensorParameters = getReducedSensorParameters
+        rObsMat = getConstellationPositionMatrix(OBS)
+        N_radec = 2*1e2
+        n_t = 50
     end
     [raMat, decMat, visibilityCountMat] = getVisibilityGrid(rObsMat, dirSun, SensorParameters, D_trg, h_trg, N_radec);
     if SensorParameters.sensorType == "optical"

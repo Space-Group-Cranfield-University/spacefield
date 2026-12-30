@@ -1,6 +1,9 @@
 function kep_next = propagateJ2Simplified(dt, n, kep_prev, CONST)
-    if nargin < 4
-        CONST = initializeAstronomicalConstants;
+    arguments
+        dt
+        n
+        kep_prev
+        CONST = initializeAstronomicalConstants
     end
     kep_next = kep_prev;
     M_prev = convertAnomalyv2M(kep_prev(end), kep_prev(2));

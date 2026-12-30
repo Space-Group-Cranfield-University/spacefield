@@ -19,22 +19,15 @@ function OBS = taskSensors...
 %
 %   An unknown strategy name raises spacefield:tasking:unknownStrategy
 %   (until 2026-12-30 it did nothing).
-    if nargin < 7
-        OPTIONS = [];
+    arguments
+        timestep
+        OBS
+        taskingStrategy = "static"
+        TRG = []
+        prevObsTrgCrossVisibilityMat = []
+        dirSun = []
+        OPTIONS = []
     end
-    if nargin < 6
-        dirSun = [];
-    end
-    if nargin < 5
-        prevObsTrgCrossVisibilityMat = [];
-    end
-    if nargin < 4
-        TRG = [];
-    end
-    if nargin < 3
-        taskingStrategy = "static";
-    end
-
     if strcmp(taskingStrategy, "static")
         OBS = taskSensorsStatic(timestep, OBS);
     elseif strcmp(taskingStrategy, "random-greedy")

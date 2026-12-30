@@ -30,11 +30,12 @@ function SNR = computeTrackingRadarSNR(deltaT, dr, D_t, RadarParameters, CONST)
 %     2026-12-30: element-wise in dr and D_t (scalar results unchanged).
 %
 %   See also computeRadarSNR, getStandardRadar.
-    if nargin < 5
-        CONST = initializeAstronomicalConstants;
-    end
-    if nargin < 4
-        RadarParameters = getStandardRadar("tracking");
+    arguments
+        deltaT
+        dr
+        D_t
+        RadarParameters = getStandardRadar("tracking")
+        CONST = initializeAstronomicalConstants
     end
     P_av = RadarParameters.P_av;
     f_p = RadarParameters.f_p;

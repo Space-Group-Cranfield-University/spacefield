@@ -14,10 +14,11 @@ function flag = isEclipsed(rTrg, dirSun, R)
 %              cylinder of radius R
 %
 %   See also isSunExcluded, isTargetVisibleToObserver_FOR.
-    if nargin < 3
-        R = 6471;
+    arguments
+        rTrg
+        dirSun
+        R = 6471
     end
-
     % positive if the target is behind the plane of the terminator
     eclipse_behind_earth = rTrg' * dirSun;
 

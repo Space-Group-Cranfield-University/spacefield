@@ -17,8 +17,11 @@ function N = computeOpticalNoise(n_p, S, tau, CAMERA)
 %     N      - noise [electrons]
 %
 %   See also computeOpticalSNR, computeOpticalSignal.
-    if nargin < 4
-        CAMERA = getStandardCamera;
+    arguments
+        n_p
+        S
+        tau
+        CAMERA = getStandardCamera
     end
     K = CAMERA.K;
     I = CAMERA.I_dark;
