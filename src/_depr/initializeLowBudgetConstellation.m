@@ -17,7 +17,7 @@ function Constellation = initializeLowBudgetConstellation(Parameters, Constants)
 %   Known issues:
 %     Not called anywhere; no .T or .SensorParameters (unlike
 %     initializeWalkerConstellation); the anomaly uses the global satellite
-%     index. Candidate for src/_depr (user decision).
+%     index.
 %
 %   See also initializeWalkerConstellation.
     nOrb = Parameters.nOrb;

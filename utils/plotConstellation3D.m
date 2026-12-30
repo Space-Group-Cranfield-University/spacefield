@@ -1,4 +1,18 @@
 function f = plotConstellation3D(OBS, az, el, rObsMat, orbitFlag, satFlag, n_t)
+% PLOTCONSTELLATION3D 3D plot of a constellation over a textured Earth.
+%
+%   f = plotConstellation3D() default Walker constellation.
+%   f = plotConstellation3D(OBS, az, el, rObsMat, orbitFlag, satFlag, n_t)
+%
+%   Propagates OBS over one orbit (n_t samples, default 50) to draw the
+%   orbits (orbitFlag, default 1) and marks the satellites at rObsMat
+%   (satFlag, default 1). View angles az = 135 deg, el = 30 deg by default.
+%   Uses 2k_earth_daymap_clouds.jpg (not rotated to any epoch).
+%
+%   Outputs:
+%     f - figure handle
+%
+%   See also propagateConstellation, plotGroundTracks.
     f = figure();
     if nargin < 7
         n_t = 50;

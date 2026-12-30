@@ -1,4 +1,32 @@
 function timeSinceLastGroundPacket = getTimeSinceLastGroundPacket(timeVec, OBS, stationMat, OPTIONS, CONST)
+% GETTIMESINCELASTGROUNDPACKET Data age on board each satellite (ground and relay links).
+%
+%   age = getTimeSinceLastGroundPacket(timeVec, OBS, stationMat, OPTIONS)
+%   age = getTimeSinceLastGroundPacket(..., CONST)
+%
+%   At each step the age grows by deltaT and is reset to 0 when a ground
+%   station sees the satellite above OPTIONS.minEl. With
+%   OPTIONS.satToSatCommsEnabled, a satellite takes the smaller age of any
+%   other satellite within OPTIONS.maxDistance whose link clears the Earth
+%   (R = 6471 km).
+%
+%   Inputs:
+%     timeVec    - (1,N) uniform times [s]
+%     OBS        - (1,S) propagated satellites (.xMat (N,6))
+%     stationMat - (G,2) station [longitude, latitude] [rad] (ECEF)
+%     OPTIONS    - struct with minEl [rad], satToSatCommsEnabled,
+%                  maxDistance [km]
+%     CONST      - constants (R_E)
+%
+%   Outputs:
+%     age        - (N,S) time since the last ground contact [s] (0 at the
+%                  first step: contact assumed at t = 0)
+%
+%   Known issues:
+%     Relays are applied in satellite order within a step, so a
+%     multi-hop chain may need several steps (order-dependent).
+%
+%   See also getRotationMatrixECEFToECI, isAboveTheHorizon.
     if nargin < 5
         CONST = initializeAstronomicalConstants;
     end

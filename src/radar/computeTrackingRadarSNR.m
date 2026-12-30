@@ -1,8 +1,32 @@
 function SNR = computeTrackingRadarSNR(deltaT, dr, D_t, RadarParameters, CONST)
-    % Computes SNR in dB.
-    % References:
-    %   - Development of the first Portuguese radar tracking sensor for
-    %   Space Debris, https://arxiv.org/abs/2102.10457
+% COMPUTETRACKINGRADARSNR SNR [dB] of a target held in a tracking radar beam.
+%
+%   SNR = computeTrackingRadarSNR(deltaT, dr, D_t) uses getStandardRadar("tracking").
+%   SNR = computeTrackingRadarSNR(deltaT, dr, D_t, RadarParameters, CONST)
+%
+%   n_p = f_p deltaT pulses are integrated:
+%     P_r = n_p E_n P_av lambda^2 sigma / ((4 pi)^3 dr^4),
+%     N = k T B tau f_p,  SNR = 10 log10(P_r/N) + 2 G + 4 F - N_f - L_s.
+%
+%   Inputs:
+%     deltaT          - integration time [s]
+%     dr              - range [m]
+%     D_t             - target size [m]; radar cross-section sigma = D_t^2
+%     RadarParameters - struct (getStandardRadar)
+%     CONST           - constants (K_B)
+%
+%   Outputs:
+%     SNR             - signal-to-noise ratio [dB]
+%
+%   Known issues:
+%     As in computeFenceRadarSNR, no pulse-compression gain in the
+%     noise term (B tau = 1000 here).
+%
+%   Reference:
+%     Development of the first Portuguese radar tracking sensor for space
+%     debris. https://arxiv.org/abs/2102.10457
+%
+%   See also computeRadarSNR, getStandardRadar.
     if nargin < 5
         CONST = initializeAstronomicalConstants;
     end

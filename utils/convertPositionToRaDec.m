@@ -1,4 +1,16 @@
 function raDec = convertPositionToRaDec(r, twoPiFlag)
+% CONVERTPOSITIONTORADEC Range, right ascension and declination of a position.
+%
+%   raDec = convertPositionToRaDec(r) returns ra in (-pi, pi].
+%   raDec = convertPositionToRaDec(r, true) returns ra in [0, 2 pi).
+%
+%   Inputs:
+%     r     - position vector (first three components used)
+%
+%   Outputs:
+%     raDec - (3,1) [|r|; ra; dec] (dec in [-pi/2, pi/2], angles in rad)
+%
+%   See also convertRaDecToPosition, getRaDecFromECI.
     if nargin < 2
         twoPiFlag = 0;
     end

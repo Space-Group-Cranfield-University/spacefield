@@ -1,8 +1,8 @@
-% convertRadToArcsec Converts radians to arcseconds.
-%
-%   angleArcsec = convertRadToArcsec(angleRad) converts an angle angleRad
-%   in radians to an angle angleArcsec in arcseconds.
-
 function angleArcsec = convertRadToArcsec(angleRad)
+% CONVERTRADTOARCSEC Radians to arcseconds (1 rad = 206265 arcsec).
+%
+%   angleArcsec = convertRadToArcsec(angleRad)
+%
+%   See also convertArcsecToRad.
     angleArcsec = angleRad * 206265;
 end

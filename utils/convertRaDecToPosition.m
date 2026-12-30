@@ -1,4 +1,13 @@
 function rTrg = convertRaDecToPosition(raDec, ra, dec)
+% CONVERTRADECTOPOSITION Position from range, right ascension and declination.
+%
+%   r = convertRaDecToPosition([R; ra; dec])
+%   r = convertRaDecToPosition(R, ra, dec)
+%
+%   Outputs:
+%     r - (3,1) R [cos(dec) cos(ra); cos(dec) sin(ra); sin(dec)]
+%
+%   See also convertPositionToRaDec.
     if nargin == 1
         R = raDec(1);
         ra = raDec(2);

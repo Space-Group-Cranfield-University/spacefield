@@ -1,4 +1,16 @@
 function [] = plotGroundTracks(raDecMat, color, lineWidth, Z)
+% PLOTGROUNDTRACKS Plot RA-Dec tracks, splitting them at the 0/2 pi wrap.
+%
+%   plotGroundTracks(raDecMat)
+%   plotGroundTracks(raDecMat, color, lineWidth, Z)
+%
+%   Inputs:
+%     raDecMat  - (N,3) [r, ra, dec] (getConstellationRaDec) [rad]
+%     color     - line colour, default "red"
+%     lineWidth - default 1
+%     Z         - height of the lines above a mesh plot, default 100
+%
+%   See also getConstellationRaDec, plotVisibilityMap.
     if nargin < 4
         Z = 100;
     end

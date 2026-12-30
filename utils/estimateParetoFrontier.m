@@ -1,4 +1,21 @@
 function [nSatParetoAugmented, coverageParetoAugmented] = estimateParetoFrontier(nSatVec, coverageVec, costOrFitness)
+% ESTIMATEPARETOFRONTIER Pareto front of number of satellites against coverage.
+%
+%   [nSatPareto, coveragePareto] = estimateParetoFrontier(nSatVec, coverageVec)
+%   treats nSat as a cost (minimise) and coverage as a fitness (maximise)
+%   and returns the front as a staircase over every integer nSat between
+%   its first and last point.
+%   [...] = estimateParetoFrontier(nSatVec, coverageVec, "FitnessFitness")
+%   maximises both and returns only the front points.
+%
+%   Inputs:
+%     nSatVec, coverageVec - (1,K) values of the sampled designs
+%     costOrFitness        - "CostFitness" (default) or "FitnessFitness"
+%
+%   Outputs:
+%     nSatPareto, coveragePareto - front (row vectors)
+%
+%   See also coverageAnalysisPareto.
     if nargin < 3
         costOrFitness = "CostFitness";
     end

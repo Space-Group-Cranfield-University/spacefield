@@ -1,11 +1,23 @@
 function SizeData = importSizeData(fileName, importDirectory)
-    %% Import MASTER size distribution data for objects above 10 cm in LEO
-    
-    %% Set up the Import Options and import the data
+% IMPORTSIZEDATA Import an ESA MASTER size distribution (LEO, objects > 10 cm).
+%
+%   SizeData = importSizeData(fileName, importDirectory) reads
+%   <importDirectory>/<fileName>.txt.
+%
+%   Outputs:
+%     SizeData - table with size [m] and objectDensity (column 16)
+%
+%   History:
+%     2026-12-30: path built with fullfile (was Windows-only "\").
+%     2026-12-30: reads from line 1; the MASTER files have no header,
+%     so the first bin was dropped (altitude 407 km: 0.2 % of objects;
+%     declination -87.5 deg: 1.7 %; size 0.106 m: 7.6 %).
+%
+%   See also sampleTargetPopulationFromDistribution, importAltitudeData.
     opts = delimitedTextImportOptions("NumVariables", 20);
     
     % Specify range and delimiter
-    opts.DataLines = [2, Inf];
+    opts.DataLines = [1, Inf];
     opts.Delimiter = " ";
     
     % Specify column names and types
@@ -26,7 +38,7 @@ function SizeData = importSizeData(fileName, importDirectory)
     opts = setvaropts(opts, "size", "ThousandsSeparator", ",");
     
     % Import the data
-    SizeData = readtable(importDirectory+"\"+fileName+".txt", opts);
+    SizeData = readtable(fullfile(importDirectory, fileName + ".txt"), opts);
     
     
     %% Clear temporary variables

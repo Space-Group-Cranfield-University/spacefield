@@ -1,4 +1,11 @@
 function NETWORK = concatenateNetworks(GND, OPT)
+% CONCATENATENETWORKS Join ground and orbital observers into one struct array.
+%
+%   NETWORK = concatenateNetworks(GND, OPT) removes the fields specific to
+%   each kind (orbital elements and T from OPT; site fields from GND) so the
+%   two arrays have the same fields, and returns [GND, OPT].
+%
+%   See also initializeGroundNetwork, initializeWalkerConstellation.
     OPT = rmfield(OPT, "a");
     OPT = rmfield(OPT, "e");
     OPT = rmfield(OPT, "in");

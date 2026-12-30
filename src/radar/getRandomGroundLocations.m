@@ -1,6 +1,17 @@
 function gndLocationMat = getRandomGroundLocations(N)
-    % Requires landmask, available at: 
-    % https://it.mathworks.com/matlabcentral/fileexchange/48661-landmask
+% GETRANDOMGROUNDLOCATIONS Random land sites between latitudes -60 and 70 deg.
+%
+%   gndLocationMat = getRandomGroundLocations(N)
+%
+%   Samples longitude and latitude uniformly (not uniformly in area) and
+%   keeps land points. Needs landmask from MATLAB File Exchange
+%   (https://it.mathworks.com/matlabcentral/fileexchange/48661-landmask),
+%   which is not shipped with spacefield.
+%
+%   Outputs:
+%     gndLocationMat - (N,2) [longitude, latitude] [rad]
+%
+%   See also initializeGroundNetwork, searchOptimalRadarNetwork.
     gndLocationMat = zeros(N, 2);
     k = 1;
     while k <= N
