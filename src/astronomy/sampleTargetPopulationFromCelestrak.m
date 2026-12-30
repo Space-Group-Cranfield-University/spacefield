@@ -15,7 +15,7 @@ function TRG = sampleTargetPopulationFromCelestrak(N_t, DATA, sizeFileName, data
 %     sizeFileName - size distribution file (see importSizeData)
 %     dataFolder   - folder of sizeFileName, default "data"
 %     MU, R        - gravitational parameter [km^3/s^2] and Earth radius
-%                    [km]; pass both or neither
+%                    [km]; defaults from initializeAstronomicalConstants
 %
 %   Outputs:
 %     TRG - (1,N_t) struct array as initializeSingleTarget (plus D_t [m])
@@ -26,10 +26,17 @@ function TRG = sampleTargetPopulationFromCelestrak(N_t, DATA, sizeFileName, data
 %     the Statistics and Machine Learning Toolbox (randsample). Uses the
 %     global random stream.
 %
+%   History:
+%     2026-12-30: MU and R defaults are set separately (passing MU
+%     without R left R undefined). Sizes now include the first size bin
+%     (0.106 m), which importSizeData skipped before.
+%
 %   See also sampleTargetPopulationFromDistribution, importSizeData.
-    if nargin < 5
-        MU = initialiseAstronomicalConstants().MU_E;
+    if nargin < 6
         R = initializeAstronomicalConstants().R_E;
+    end
+    if nargin < 5
+        MU = initializeAstronomicalConstants().MU_E;
     end
     if nargin < 4
         dataFolder = "data";

@@ -19,8 +19,9 @@ function [L_st, W_st] = estimateStreakLengthWidth(deltaR, v_t, tau, CAMERA, CONS
 %     L_st, W_st - streak length and width [pixels]
 %
 %   History:
-%     2026-12-30: the default-constants call used an undefined name
-%     (initialiseAstronomicalConstants) and failed.
+%     2026-12-30: the default-constants call uses the canonical
+%     initializeAstronomicalConstants (it called the initialise... wrapper,
+%     which works; recorded as a failure on 2026-12-30 by mistake).
 %
 %   See also computeOpticalSNR.
     if nargin < 5

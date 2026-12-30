@@ -49,7 +49,7 @@ classdef OpticsTest < matlab.unittest.TestCase
         end
 
         function testStreakSizeWithDefaults(testCase)
-            % Regression test (the default-constants call failed).
+            % Covers the default-constants path.
             % Fails if the streak size differs from f v tau / (p deltaR)
             % and the Airy disc diameter 2.44 lambda F / p.
             [L, W] = estimateStreakLengthWidth(1e6, 7e3, 0.1);
