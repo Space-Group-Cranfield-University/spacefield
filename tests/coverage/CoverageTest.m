@@ -89,6 +89,34 @@ classdef CoverageTest < matlab.unittest.TestCase
             testCase.verifyEqual(isTargetVisibleToConstellation_FOR(r, rObsMat, s, 1, 3, SP), 0);
         end
 
+        function testVisibilityMatrixMatchesScalarReference(testCase)
+            % Fails if the array version differs from the scalar
+            % isTargetVisibleToObserver_FOR for any target-observer pair,
+            % for optical and radar sensors, sampled and fixed sizes.
+            rng(5);
+            rTrg = initializeSampleShell(struct("R_1", 6600, "R_2", 8400, "N", 3000));
+            sizes = 10.^(-2 + 2*rand(3000, 1));
+            OBS = initializeWalkerConstellation();
+            rObs = getConstellationPositionMatrix(OBS);
+            dirSun = [0.6; 0.8; 0];
+            GND = initializeGroundNetwork([0 0; 1 0.5; -2 -0.3], getStandardRadar());
+            rGnd = getConstellationPositionMatrix(GND);
+            cases = {rObs, testCase.SP, sizes; rObs, testCase.SP, 0.5; rGnd, getStandardRadar(), sizes};
+            for c = 1:size(cases, 1)
+                [rO, SP, D] = cases{c, :};
+                V = computeVisibilityMatrixFOR(rTrg, rO, dirSun, D, SP);
+                Vref = false(size(V));
+                for i = 1:size(rTrg, 1)
+                    Di = D(min(i, numel(D)));
+                    for k = 1:size(rO, 1)
+                        Vref(i, k) = isTargetVisibleToObserver_FOR(rTrg(i, :)', rO(k, :)', dirSun, Di, SP);
+                    end
+                end
+                testCase.verifyEqual(V, Vref, sprintf("case %d", c));
+                testCase.verifyGreaterThan(nnz(V), 0, sprintf("case %d has no visible pair", c));
+            end
+        end
+
         function testMonteCarloMean(testCase)
             % Fails if integrateMonteCarlo is not the sample mean.
             testCase.verifyEqual(integrateMonteCarlo([1; 2; 3], @(x) x), 2, "AbsTol", 1e-15);

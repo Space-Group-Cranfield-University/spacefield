@@ -16,6 +16,10 @@ function V = computeApparentMagnitude(deltaR, A_t, alpha, TRG_DATA)
 %   Outputs:
 %     V        - apparent magnitude
 %
+%   History:
+%     2026-12-30: element-wise product, so deltaR, A_t and alpha may be
+%     arrays of the same size (scalar results unchanged).
+%
 %   See also computeMixedPhaseFunction, isScatteringWeak.
     if nargin < 4
         TRG_DATA = getStandardTargetReflectivityData;
@@ -24,5 +28,5 @@ function V = computeApparentMagnitude(deltaR, A_t, alpha, TRG_DATA)
         alpha = 0;
     end
     Phi = computeMixedPhaseFunction(alpha, TRG_DATA);
-    V = - 26.74 - 2.5 * log10( A_t * Phi ) + 5 * log10( deltaR );
+    V = - 26.74 - 2.5 * log10( A_t .* Phi ) + 5 * log10( deltaR );
 end

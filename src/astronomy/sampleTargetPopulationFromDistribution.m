@@ -29,9 +29,7 @@ function rTrgAugmentedMat = sampleTargetPopulationFromDistribution(nTrg, fileNam
         R_E = 6371;
     end
     
-    AltitudeData = importAltitudeData(fileNames(1), dataFolder);
-    DeclinationData = importDeclinationData(fileNames(2), dataFolder);
-    SizeData = importSizeData(fileNames(3), dataFolder);
+    [AltitudeData, DeclinationData, SizeData] = loadMasterDistributions(fileNames, dataFolder);
     AltitudeData{:,2} = AltitudeData{:,2}/sum(AltitudeData{:,2});
     DeclinationData{:,2} = DeclinationData{:,2}/sum(DeclinationData{:,2});
     SizeData{:,2} = SizeData{:,2}/(sum(SizeData{:,2})); 

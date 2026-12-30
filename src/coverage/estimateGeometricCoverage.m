@@ -22,6 +22,12 @@ function coverage = estimateGeometricCoverage(rObsMat, dirSun, nTrg, nFold, Sens
 %   Outputs:
 %     coverage         - fraction of targets visible, in [0, 1]
 %
+%   History:
+%     2026-12-30: MASTER tables read once (loadMasterDistributions)
+%     and visibility computed for all targets at once
+%     (computeVisibilityMatrixFOR); same random draws and same result as
+%     the per-target loop (checked in CoverageTest).
+%
 %   See also sampleTargetPopulationFromDistribution,
 %   isTargetVisibleToConstellation_FOR, integrateMonteCarlo.
     if nargin < 9
@@ -48,15 +54,12 @@ function coverage = estimateGeometricCoverage(rObsMat, dirSun, nTrg, nFold, Sens
     if nargin < 2
         dirSun = [-1, 0, 0]';
     end
-    if ~D_trg
-        integrand   = @(rTrgAugmented) ...
-                    isTargetVisibleToConstellation_FOR(rTrgAugmented(1:3), ...
-                    rObsMat, dirSun, rTrgAugmented(4), nFold, SensorParameters);
-    else
-        integrand   = @(rTrgAugmented) ...
-                    isTargetVisibleToConstellation_FOR(rTrgAugmented(1:3), ...
-                    rObsMat, dirSun, D_trg, nFold, SensorParameters);
-    end
     rTrgAugmentedMat = sampleTargetPopulationFromDistribution(nTrg, fileNames, dataFolder, CONST.R_E);
-    coverage = integrateMonteCarlo(rTrgAugmentedMat, integrand);
+    if ~D_trg
+        sizes = rTrgAugmentedMat(:, 4);
+    else
+        sizes = D_trg;
+    end
+    visibilityMat = computeVisibilityMatrixFOR(rTrgAugmentedMat(:, 1:3), rObsMat, dirSun, sizes, SensorParameters);
+    coverage = mean(sum(visibilityMat, 2) >= nFold);
 end

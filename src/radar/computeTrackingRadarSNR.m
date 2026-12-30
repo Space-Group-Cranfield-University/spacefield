@@ -26,6 +26,9 @@ function SNR = computeTrackingRadarSNR(deltaT, dr, D_t, RadarParameters, CONST)
 %     Development of the first Portuguese radar tracking sensor for space
 %     debris. https://arxiv.org/abs/2102.10457
 %
+%   History:
+%     2026-12-30: element-wise in dr and D_t (scalar results unchanged).
+%
 %   See also computeRadarSNR, getStandardRadar.
     if nargin < 5
         CONST = initializeAstronomicalConstants;
@@ -44,10 +47,10 @@ function SNR = computeTrackingRadarSNR(deltaT, dr, D_t, RadarParameters, CONST)
     T = RadarParameters.T;
     B = RadarParameters.B_r;
     L_s = RadarParameters.L_s; % dB
-    sigma = D_t^2;
+    sigma = D_t.^2;
     k = CONST.K_B;
     n_p = f_p * deltaT;
-    P_r = n_p * E_n * P_av * lambda^2 * sigma / ((4*pi)^3 * dr^4);
+    P_r = n_p * E_n * P_av * lambda^2 * sigma ./ ((4*pi)^3 * dr.^4);
     N = k * T * B * tau * f_p;
     SNR = P_r / N;
     SNR = 10*log10(SNR) + 2*G + 4*F - N_f - L_s;

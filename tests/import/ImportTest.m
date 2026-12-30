@@ -44,6 +44,26 @@ classdef ImportTest < matlab.unittest.TestCase
             testCase.verifyEqual(D{:, 2}, [1e-9; 2e-9; 3e-9], "RelTol", 1e-12);
         end
 
+        function testMasterCacheReloadsChangedFile(testCase)
+            % Table cache. Fails if the cached tables differ from a direct
+            % read, if a rewritten file is not read again, or if a missing
+            % file does not raise spacefield:import:fileNotFound.
+            clear loadMasterDistributions
+            names = ["master", "master", "master"];
+            [A, D, S] = loadMasterDistributions(names, testCase.folder);
+            testCase.verifyEqual(A, importAltitudeData("master", testCase.folder));
+            testCase.verifyEqual(D, importDeclinationData("master", testCase.folder));
+            testCase.verifyEqual(S, importSizeData("master", testCase.folder));
+            fid = fopen(fullfile(testCase.folder, "master.txt"), "a");
+            fprintf(fid, "  %f%s     %.4E 0.0000E+00      0      %.4E\n", 449, repmat('         0', 1, 14), 4e-9, 4e-9);
+            fclose(fid);
+            A2 = loadMasterDistributions(names, testCase.folder);
+            testCase.verifyEqual(height(A2), 4);
+            testCase.verifyError(@() loadMasterDistributions(["master", "master", "nofile"], testCase.folder), ...
+                "spacefield:import:fileNotFound");
+            clear loadMasterDistributions
+        end
+
         function testSatcatImporterIsAFunction(testCase)
             % Regression test (it was a script). Fails if one data
             % row of a SATCAT CSV is not read.

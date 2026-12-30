@@ -22,6 +22,8 @@ function SNR = computeRadarSNR(dr, D_t, RadarParameters, CONST)
 %     getRadarMeasurementNoiseCovariance) replaced the caller's radar with
 %     the standard tracking radar. An unknown radarType now raises an
 %     error.
+%     2026-12-30: cap applied element-wise (dr and D_t may be arrays).
+%
 %   See also computeTrackingRadarSNR, computeFenceRadarSNR, isScatteringWeak.
     if nargin < 4
         CONST = initializeAstronomicalConstants;
@@ -37,7 +39,5 @@ function SNR = computeRadarSNR(dr, D_t, RadarParameters, CONST)
         error("spacefield:radar:unknownRadarType", ...
             "Unknown radarType ""%s"" (expected ""tracking"" or ""fence"").", RadarParameters.radarType);
     end
-    if SNR > RadarParameters.maxSNR
-        SNR = RadarParameters.maxSNR;
-    end
+    SNR = min(SNR, RadarParameters.maxSNR);
 end
