@@ -5,16 +5,19 @@ function orbitalPeriod = computeOrbitalPeriod(a, mu)
 %   orbitalPeriod = computeOrbitalPeriod(a, mu)
 %
 %   Inputs:
-%     a  - (1,1) semi-major axis [km] (scalar only: uses a^1.5)
+%     a  - semi-major axis [km], any size
 %     mu - (1,1) gravitational parameter [km^3/s^2]
 %
 %   Outputs:
-%     orbitalPeriod - (1,1) period [s]
+%     orbitalPeriod - period [s], same size as a
+%
+%   History:
+%     2026-12-30: element-wise power a.^1.5 (a^1.5 errored on vectors).
 %
 %   See also getMeanMotion.
     if nargin < 2
         mu = initializeAstronomicalConstants().MU_E;
     end
-    orbitalPeriod = 2*pi / sqrt(mu) * a^1.5;
+    orbitalPeriod = 2*pi / sqrt(mu) * a.^1.5;
 
 end

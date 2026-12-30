@@ -19,14 +19,19 @@ function rho = getAtmosphericDensity(x, densityModel, CONST)
 %     NRLMSIS-00: fixed date 1 January 2025, 0 s UT, longitude 0, default
 %     solar and geomagnetic activity; latitude taken as geocentric
 %     declination of r; rho = 1e-18 above 800 km.
+%     "ISA" and "USStandard" are tropospheric formulas (h in metres, valid
+%     up to 11 km); they raise spacefield:propagation:outsideTroposphere
+%     above that.
 %
-%   Known issues (see tests/README.md):
-%     Turns off ALL warnings globally and does not restore them.
-%     "ISA" and "USStandard" use h in km in formulas written for metres.
+%   History:
+%     2026-12-30: ISA and USStandard now use h in metres (they used km)
+%     and error above 11 km; ISA sea-level temperature 288.15 K (was
+%     273.15 K). Warnings are silenced only around the NRLMSISE-00 call
+%     and restored afterwards (the function used to turn off all warnings
+%     for the whole MATLAB session).
 %
 %   See also getPerturbationDrag, atmosnrlmsise00.
-    warning('off', 'all') % Necessary to speed up density computation
-    % May require Aerospace Toolbox
+    % NRLMSIS-00 requires the Aerospace Toolbox
     if nargin < 2
         densityModel = "NRLMSIS-00";
     end
@@ -35,16 +40,20 @@ function rho = getAtmosphericDensity(x, densityModel, CONST)
     end
     switch densityModel
         case "ISA"
-            h = norm(x(1:3)) - CONST.R_E;
-            rho = 101325 * exp(-0.00012 * h) / (287.05 * (273.15 - 0.0065 * h));
+            h_m = troposphereAltitude_m(x, CONST);
+            rho = 101325 * exp(-0.00012 * h_m) / (287.05 * (288.15 - 0.0065 * h_m));
         case "USStandard"
-            h = norm(x(1:3)) - CONST.R_E;
-            rho = 1.225 * (1 - 0.0000225577 * h)^4.2561;
+            h_m = troposphereAltitude_m(x, CONST);
+            rho = 1.225 * (1 - 0.0000225577 * h_m)^4.2561;
         case "NRLMSIS-00"
             rNorm = norm(x(1:3));
             h = rNorm - CONST.R_E;
             lat = asin(x(3) / rNorm);
             if h < 800
+                % atmosnrlmsise00 warns about default solar activity at every
+                % call: silence warnings here only and restore them on exit.
+                warningState = warning('off', 'all');
+                restoreWarnings = onCleanup(@() warning(warningState)); %#ok<NASGU>
                 [~, rho] = atmosnrlmsise00(h * 1e3, rad2deg(lat), 0, 2025, 1, 0);
                 rho = rho(6);
             else
@@ -53,5 +62,14 @@ function rho = getAtmosphericDensity(x, densityModel, CONST)
         otherwise
             h = norm(x(1:3)) - CONST.R_E;
             rho = CONST.RHO_0 * exp(- h / CONST.H_ATM * 1e3);
+    end
+end
+
+function h_m = troposphereAltitude_m(x, CONST)
+% Altitude in metres for the tropospheric formulas (valid up to 11 km).
+    h_m = (norm(x(1:3)) - CONST.R_E) * 1e3;
+    if h_m > 11e3
+        error("spacefield:propagation:outsideTroposphere", ...
+            "ISA and USStandard formulas are valid up to 11 km (altitude %.1f km).", h_m / 1e3);
     end
 end

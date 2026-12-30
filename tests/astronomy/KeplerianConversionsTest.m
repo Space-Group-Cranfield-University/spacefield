@@ -153,17 +153,17 @@ classdef KeplerianConversionsTest < matlab.unittest.TestCase
         end
     end
 
-    methods (Test, TestTags = {'KnownBug'})
+    methods (Test)
         function testCartToKepErrorsOnZeroRadius(testCase)
-            % Known bug: a zero position vector prints a message and
-            % returns zeros instead of raising an error.
-            % Fails if convertCartToKep returns silently.
-            testCase.verifyError(@() convertCartToKep(zeros(6, 1)), ?MException);
+            % Regression test (a zero position vector used to print a
+            % message and return zeros).
+            % Fails if convertCartToKep does not raise its zero-radius error.
+            testCase.verifyError(@() convertCartToKep(zeros(6, 1)), "spacefield:astronomy:zeroRadius");
         end
 
         function testCartToKepWrapsAopForEquatorialOrbit(testCase)
-            % Known bug: for equatorial orbits the argument of perigee
-            % is computed as longitude minus true anomaly without wrapping.
+            % Regression test: for equatorial orbits the argument of
+            % perigee is longitude minus true anomaly and must be wrapped.
             % Fails if the returned AoP is outside [0, 2*pi).
             mu_km3_s2 = testCase.MU_LIBRARY_KM3_S2;
             kepIn = [10000, 0.1, 0, 0, deg2rad(30), deg2rad(350)]';

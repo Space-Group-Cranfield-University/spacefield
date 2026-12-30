@@ -105,11 +105,11 @@ classdef PropagatorTest < matlab.unittest.TestCase
         end
     end
 
-    methods (Test, TestTags = {'KnownBug'})
+    methods (Test)
         function testSunDeclinationAtDecemberSolstice(testCase)
             % Fails if the Sun declination a quarter year after the September equinox is not -23.4 deg.
-            % Known bug: [-1 0 0] is the September equinox; a quarter year
-            % later the Sun declination must be -23.4 deg (code gives +23.4).
+            % Regression test: [-1 0 0] is the September equinox; a
+            % quarter year later the Sun declination must be -23.4 deg.
             d = propagateDirSun([0, 0.25 * 2*pi / testCase.C.OM_S], [-1; 0; 0]);
             testCase.verifyEqual(asind(d(2, 3)), -23.4, "AbsTol", 1e-6);
         end

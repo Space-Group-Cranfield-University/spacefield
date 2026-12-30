@@ -17,12 +17,12 @@ function dirSunMat = propagateDirSun(timeVec, dirSun0, Constants)
 %     Circular heliocentric orbit, constant obliquity, ECI x axis along the
 %     equinox line. Warns if dirSun0 is not in the (code's) ecliptic plane.
 %
-%   Known issues (see tests/README.md):
-%     The obliquity rotation has the wrong sign: the propagated Sun reaches
-%     declination +23.4 deg a quarter year after dirSun0 = [-1 0 0]
-%     (true value -23.4 deg). Starting from [-1 0 0] therefore reproduces
-%     the declination history of a start at the March equinox, with the
-%     right ascension shifted by 180 deg.
+%   History:
+%     2026-12-30: the obliquity rotation had the wrong sign (the Sun
+%     reached declination +23.4 deg a quarter year after dirSun0 =
+%     [-1 0 0], true value -23.4 deg). The
+%     declination history that dirSun0 = [-1 0 0] used to give is now
+%     obtained from dirSun0 = [1 0 0] (March equinox).
 %
 %   See also isEclipsed, getSeasonalCoverage.
     % Simple function for propagating Sun direction (circular orbit assumption)
@@ -33,7 +33,7 @@ function dirSunMat = propagateDirSun(timeVec, dirSun0, Constants)
         Constants = initializeAstronomicalConstants;
     end
 
-    th = - Constants.ECL; % Ecliptic angle (Earth-Sun is -23.4°)
+    th = Constants.ECL; % obliquity: ecliptic to equatorial is a +23.4 deg rotation about x
     N_t = size(timeVec, 2);
 
     % DCM rotating ECL to HCI

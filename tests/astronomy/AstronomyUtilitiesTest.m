@@ -56,10 +56,10 @@ classdef AstronomyUtilitiesTest < matlab.unittest.TestCase
         end
     end
 
-    methods (Test, TestTags = {'KnownBug'})
+    methods (Test)
         function testPeriodAcceptsVectorInput(testCase)
             % Fails if computeOrbitalPeriod does not work elementwise on a
-            % vector of semi-major axes (known issue: uses a^1.5).
+            % vector of semi-major axes (regression test).
             a_km = [7000, 8000];
             expected = arrayfun(@(a) computeOrbitalPeriod(a), a_km);
             testCase.verifyEqual(computeOrbitalPeriod(a_km), expected, "RelTol", 1e-14);

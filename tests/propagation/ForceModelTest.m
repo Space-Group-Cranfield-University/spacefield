@@ -86,13 +86,31 @@ classdef ForceModelTest < matlab.unittest.TestCase
         end
     end
 
-    methods (Test, TestTags = {'KnownBug'})
-        function testIsaDensityIsSmallAt400Km(testCase)
-            % Fails if ISA / US Standard density at 400 km is not negligible (km used as m).
-            % Known bug: "ISA" and "USStandard" use h in km in metre formulas.
+    methods (Test)
+        function testTroposphereDensityUsesMetres(testCase)
+            % Regression test (altitude in km used in metre formulas).
+            % Fails if the sea-level densities are not 1.225 kg/m^3 or the US
+            % Standard density at 5 km is not the tabulated 0.7364 kg/m^3.
+            C = testCase.C;
+            testCase.verifyEqual(getAtmosphericDensity([C.R_E; 0; 0], "ISA", C), 1.225, "RelTol", 1e-3);
+            testCase.verifyEqual(getAtmosphericDensity([C.R_E; 0; 0], "USStandard", C), 1.225, "RelTol", 1e-12);
+            testCase.verifyEqual(getAtmosphericDensity([C.R_E + 5; 0; 0], "USStandard", C), 0.7364, "RelTol", 1e-3);
+        end
+
+        function testTroposphereModelsErrorAt400Km(testCase)
+            % Fails if the tropospheric formulas are evaluated at orbital altitude.
             x = [testCase.C.R_E + 400; 0; 0];
-            testCase.verifyLessThan(getAtmosphericDensity(x, "ISA", testCase.C), 1e-8);
-            testCase.verifyLessThan(real(getAtmosphericDensity(x, "USStandard", testCase.C)), 1e-8);
+            testCase.verifyError(@() getAtmosphericDensity(x, "ISA", testCase.C), ...
+                "spacefield:propagation:outsideTroposphere");
+            testCase.verifyError(@() getAtmosphericDensity(x, "USStandard", testCase.C), ...
+                "spacefield:propagation:outsideTroposphere");
+        end
+
+        function testDensityLeavesWarningsOn(testCase)
+            % Fails if getAtmosphericDensity changes the global warning state.
+            before = warning;
+            getAtmosphericDensity([testCase.C.R_E + 400; 0; 0], "exponential", testCase.C);
+            testCase.verifyEqual(warning, before);
         end
     end
 end
