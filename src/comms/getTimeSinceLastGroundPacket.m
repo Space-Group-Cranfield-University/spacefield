@@ -65,7 +65,7 @@ function timeSinceLastGroundPacket = getTimeSinceLastGroundPacket(timeVec, OBS, 
                     advTime = timeSinceLastGroundPacket(j, index);
                     rObs_2 = OBS(index).xMat(j, 1:3)';
                     dr = norm(rObs_2 - rObs_1);
-                    if advTime < currTime && dr < OPTIONS.maxDistance && isAboveTheHorizon(rObs_1, rObs_2, 0, 6371+100)
+                    if advTime < currTime && dr < OPTIONS.maxDistance && isAboveTheHorizon(rObs_1, rObs_2, 0, initializeAstronomicalConstants().R_E + 100)
                         timeSinceLastGroundPacket(j, k) = advTime;
                     end
                 end

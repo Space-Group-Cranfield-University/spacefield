@@ -17,7 +17,7 @@ function flag = isEclipsed(rTrg, dirSun, R)
     arguments
         rTrg
         dirSun
-        R = 6471
+        R = initializeAstronomicalConstants().R_E + 100
     end
     % positive if the target is behind the plane of the terminator
     eclipse_behind_earth = rTrg' * dirSun;

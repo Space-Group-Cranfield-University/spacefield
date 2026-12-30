@@ -1,4 +1,4 @@
-function RESULTS = coverageAnalysisPareto(nConstellations, nFold, nSatBounds, inBounds, hBounds, excludeSingleOrbits, n_t_season, n_t_day)
+function RESULTS = coverageAnalysisPareto(nConstellations, nFold, nSatBounds, inBounds, hBounds, excludeSingleOrbits, n_t_season, n_t_day, verbose)
 % COVERAGEANALYSISPARETO Coverage of random Walker constellations and Pareto front.
 %
 %   RESULTS = coverageAnalysisPareto(nConstellations) samples
@@ -6,11 +6,12 @@ function RESULTS = coverageAnalysisPareto(nConstellations, nFold, nSatBounds, in
 %   and computes their seasonal coverage (getSeasonalCoverage, starting
 %   from dirSun0 = [-1 0 0]').
 %   RESULTS = coverageAnalysisPareto(nConstellations, nFold, nSatBounds,
-%   inBounds, hBounds, excludeSingleOrbits, n_t_season, n_t_day)
+%   inBounds, hBounds, excludeSingleOrbits, n_t_season, n_t_day, verbose)
 %
 %   Uses parfor. Defaults: nFold 1, nSatBounds [2 100], inBounds
 %   [60 90] deg, hBounds 460 km, excludeSingleOrbits 1, n_t_season 4,
-%   n_t_day 3 (2 samples per orbit, see getSeasonalCoverage).
+%   n_t_day 3 (2 samples per orbit, see getSeasonalCoverage), verbose true
+%   (progress every 20 constellations).
 %
 %   Outputs:
 %     RESULTS - struct: nSat, in [deg], h [km], coverage and stdCoverage
@@ -35,6 +36,7 @@ function RESULTS = coverageAnalysisPareto(nConstellations, nFold, nSatBounds, in
         excludeSingleOrbits = 1
         n_t_season = 4
         n_t_day = 3
+        verbose = true
     end
     dirSun0 = [-1 0 0]';
     nSat = zeros(1, nConstellations);
@@ -55,7 +57,7 @@ function RESULTS = coverageAnalysisPareto(nConstellations, nFold, nSatBounds, in
             stdCoverage(j, k) = sqrt(varCoverage);
         end
         currentTime = toc(timer);
-        if ~mod(k, 20)
+        if verbose && ~mod(k, 20)
             disp(string(k)+" / "+string(nConstellations)+", time elapsed [s]: "+string(currentTime))
         end
     end

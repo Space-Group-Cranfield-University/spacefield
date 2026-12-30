@@ -1,8 +1,8 @@
-function [meanCoverage, varCoverage, dailyCoverageVec] = getDailyCoverage(timeVecDay, OBS, dirSun, nFold, nSamples)
+function [meanCoverage, varCoverage, dailyCoverageVec] = getDailyCoverage(timeVecDay, OBS, dirSun, nFold, nSamples, verbose)
 % GETDAILYCOVERAGE Coverage over a time grid (one orbit or one day).
 %
 %   [meanCoverage, varCoverage, dailyCoverageVec] = getDailyCoverage(timeVecDay, OBS)
-%   [...] = getDailyCoverage(timeVecDay, OBS, dirSun, nFold, nSamples)
+%   [...] = getDailyCoverage(timeVecDay, OBS, dirSun, nFold, nSamples, verbose)
 %
 %   Propagates OBS if it has no .xMat (propagateConstellation for optical
 %   sensors, propagateGroundNetwork for radar) and computes
@@ -14,6 +14,7 @@ function [meanCoverage, varCoverage, dailyCoverageVec] = getDailyCoverage(timeVe
 %     dirSun     - (3,1) unit Sun direction, default [-1 0 0]'
 %     nFold      - n-fold coverage, default 1
 %     nSamples   - Monte Carlo targets per step, default 1e4
+%     verbose    - print progress every 100 steps, default false
 %
 %   Outputs:
 %     meanCoverage, varCoverage - mean and variance over the steps
@@ -26,6 +27,7 @@ function [meanCoverage, varCoverage, dailyCoverageVec] = getDailyCoverage(timeVe
         dirSun = [-1, 0, 0]'
         nFold = 1
         nSamples = 1e4
+        verbose = false
     end
     validateObservers(OBS, [], "SensorParameters");
     if ~isfield(OBS, "xMat") && OBS(1).SensorParameters.sensorType == "optical"
@@ -38,7 +40,7 @@ function [meanCoverage, varCoverage, dailyCoverageVec] = getDailyCoverage(timeVe
     for k = 1:size(timeVecDay, 2)
         rObsMat = getConstellationPositionMatrix(OBS, k);
         dailyCoverageVec(k) = estimateGeometricCoverage(rObsMat, dirSun, nSamples, nFold, OBS(1).SensorParameters);
-        if ~mod(k, 100)
+        if verbose && ~mod(k, 100)
             disp(string(k)+" / "+string(size(timeVecDay, 2)));
         end
     end

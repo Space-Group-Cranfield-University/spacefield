@@ -26,7 +26,7 @@ function rTrgAugmentedMat = sampleTargetPopulationFromDistribution(nTrg, fileNam
         nTrg
         fileNames
         dataFolder = 'data'
-        R_E = 6371
+        R_E = initializeAstronomicalConstants().R_E
     end
     [AltitudeData, DeclinationData, SizeData] = loadMasterDistributions(fileNames, dataFolder);
     AltitudeData{:,2} = AltitudeData{:,2}/sum(AltitudeData{:,2});

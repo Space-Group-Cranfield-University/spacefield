@@ -31,7 +31,7 @@ function [raMat, decMat, visibilityCountMat] = getVisibilityGrid(rObsMat, dirSun
         h_trg = 800
         N_radec = 1e2
     end
-    R_e = 6371;
+    R_e = initializeAstronomicalConstants().R_E;
     N = N_radec;
     raVec = linspace(0, 2*pi, 2*N);
     decVec = linspace(-pi/2, pi/2, N);

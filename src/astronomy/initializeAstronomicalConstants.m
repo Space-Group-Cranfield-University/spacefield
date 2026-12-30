@@ -28,6 +28,12 @@ function Constants = initializeAstronomicalConstants()
 %     (relative error 5e-5).
 %
 
+    persistent cached  % called in inner loops
+    if ~isempty(cached)
+        Constants = cached;
+        return
+    end
+
     % Units are km, kg, s, rad. Bstar is 1/Re and has std value 0.0002
     Constants.C = 299792458; % speed of light [m/s]
     Constants.ECL = deg2rad(23.4); % ecliptic angle [rad]
@@ -68,5 +74,6 @@ function Constants = initializeAstronomicalConstants()
 
     Constants.M_S = -26.73;
     Constants.K_B = 1.3806503 * 1e-23;
+    cached = Constants;
 
 end

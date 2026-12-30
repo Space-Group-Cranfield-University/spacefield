@@ -27,7 +27,7 @@ function flag = isAboveTheHorizon(rObs, rTrg, alpha_e, R)
         rObs
         rTrg
         alpha_e = deg2rad(25)
-        R = 6371
+        R = initializeAstronomicalConstants().R_E
     end
     rObsNorm = norm(rObs);
     theta_e = asin( R / rObsNorm );
