@@ -26,7 +26,6 @@ classdef AstronomyUtilitiesTest < matlab.unittest.TestCase
             testCase.verifyEqual(C.OM_E, 7.2921159e-5, "RelTol", 1e-4);
             testCase.verifyEqual(C.OM_S, 2*pi / (365.25 * 86400), "RelTol", 1e-4);
             testCase.verifyEqual(rad2deg(C.ECL), 23.44, "AbsTol", 0.05);
-            testCase.verifyEqual(initialiseAstronomicalConstants(), C);
         end
 
         function testMeanMotionAndPeriodAreConsistent(testCase)

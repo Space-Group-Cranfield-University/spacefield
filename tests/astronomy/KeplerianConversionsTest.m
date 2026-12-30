@@ -89,32 +89,19 @@ classdef KeplerianConversionsTest < matlab.unittest.TestCase
             % Checks that for e = 0 the true, eccentric and mean anomalies
             % are equal. Fails if a conversion adds an offset or scale.
             anomalies_rad = deg2rad([10, 100, 170]);
-            testCase.verifyEqual(convert_anomaly_v2E(anomalies_rad, 0), anomalies_rad, "AbsTol", 1e-14);
-            testCase.verifyEqual(convert_anomaly_E2M(anomalies_rad, 0), anomalies_rad, "AbsTol", 1e-14);
-        end
-
-        function testCamelCaseAnomalyFunctionsMatchSnakeCase(testCase)
-            % Checks that the duplicated camelCase anomaly functions give
-            % the same results as the snake_case ones used by the library.
-            % Fails if the two copies have diverged.
-            e = 0.3;
-            angles_rad = deg2rad([20, 160, 250]);
-            testCase.verifyEqual(convertAnomalyE2v(angles_rad, e), convert_anomaly_E2v(angles_rad, e), "AbsTol", 1e-14);
-            for M_rad = angles_rad
-                testCase.verifyEqual(convertAnomalyM2E(M_rad, e), convert_anomaly_M2E(M_rad, e), "AbsTol", 1e-12);
-                testCase.verifyEqual(convertAnomalyM2v(M_rad, e), convert_anomaly_M2v(M_rad, e), "AbsTol", 1e-12);
-            end
+            testCase.verifyEqual(convertAnomalyv2E(anomalies_rad, 0), anomalies_rad, "AbsTol", 1e-14);
+            testCase.verifyEqual(convertAnomalyE2M(anomalies_rad, 0), anomalies_rad, "AbsTol", 1e-14);
         end
 
         function testKeplerEquationResidualIsSmall(testCase)
             % Regression test (fsolve left residuals up to ~1e-6
-            % rad). Checks that convert_anomaly_M2E solves Kepler's
+            % rad). Checks that convertAnomalyM2E solves Kepler's
             % equation E - e*sin(E) = M to 1e-13 rad over M in [0, 2*pi)
             % and e up to 0.99. Fails if the solver stops early or diverges.
             meanAnomalies_rad = linspace(0, 2*pi, 37);
             meanAnomalies_rad(end) = [];
             for e = [0, 0.1, 0.5, 0.9, 0.99]
-                E_rad = convert_anomaly_M2E(meanAnomalies_rad, e);
+                E_rad = convertAnomalyM2E(meanAnomalies_rad, e);
                 testCase.verifyEqual(E_rad - e*sin(E_rad), meanAnomalies_rad, "AbsTol", 1e-13, ...
                     sprintf("e = %.2f", e));
             end
@@ -127,7 +114,7 @@ classdef KeplerianConversionsTest < matlab.unittest.TestCase
             % reduction to [0, 2*pi) loses or adds a revolution.
             e = 0.7;
             meanAnomalies_rad = [-7.5, -0.1, 6.5, 40.0];
-            E_rad = convert_anomaly_M2E(meanAnomalies_rad, e);
+            E_rad = convertAnomalyM2E(meanAnomalies_rad, e);
             testCase.verifyEqual(E_rad - e*sin(E_rad), meanAnomalies_rad, "AbsTol", 1e-12);
             testCase.verifyLessThan(abs(E_rad - meanAnomalies_rad), pi, "E within pi of M");
         end
@@ -135,17 +122,17 @@ classdef KeplerianConversionsTest < matlab.unittest.TestCase
         function testKeplerSolverRejectsHyperbolicEccentricity(testCase)
             % Checks that e >= 1 is rejected instead of iterating on an
             % equation that does not apply. Fails if no error is raised.
-            testCase.verifyError(@() convert_anomaly_M2E(1.0, 1.2), ?MException);
+            testCase.verifyError(@() convertAnomalyM2E(1.0, 1.2), ?MException);
         end
 
         function testTrueMeanTrueRoundTrip(testCase)
             % Regression test (round-trip errors up to ~3e-4 rad at
-            % e = 0.9). Checks that convert_anomaly_M2v inverts
-            % convert_anomaly_v2M (modulo 2*pi). Fails if a half-angle
+            % e = 0.9). Checks that convertAnomalyM2v inverts
+            % convertAnomalyv2M (modulo 2*pi). Fails if a half-angle
             % formula, a quadrant or the Kepler solver is wrong.
             for e = [0.05, 0.5, 0.9]
                 for nu_rad = deg2rad([1, 45, 90, 179, 181, 270, 359])
-                    nuBack_rad = convert_anomaly_M2v(convert_anomaly_v2M(nu_rad, e), e);
+                    nuBack_rad = convertAnomalyM2v(convertAnomalyv2M(nu_rad, e), e);
                     testCase.verifyEqual(wrapAngle(nuBack_rad - nu_rad), 0, "AbsTol", 1e-11, ...
                         sprintf("e = %.2f, nu = %.0f deg", e, rad2deg(nu_rad)));
                 end

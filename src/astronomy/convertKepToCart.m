@@ -18,7 +18,7 @@ function cart = convertKepToCart(kep, mu)
 %
 %   See also convertCartToKep.
     if nargin < 2
-        mu = initialiseAstronomicalConstants().MU_E;
+        mu = initializeAstronomicalConstants().MU_E;
     end
 
     a = kep(1); % semi-major axis [km]

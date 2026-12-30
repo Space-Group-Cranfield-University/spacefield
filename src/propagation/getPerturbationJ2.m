@@ -21,7 +21,7 @@ function a = getPerturbationJ2(x, CONST)
 %
 %   See also buildAccelerationModel, getRaanRateJ2.
     if nargin < 2
-        CONST = initialiseAstronomicalConstants;
+        CONST = initializeAstronomicalConstants;
     end
     R_e = CONST.R_E_NORAD;
     rNorm = norm(x(1:3));

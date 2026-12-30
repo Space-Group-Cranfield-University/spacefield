@@ -27,7 +27,6 @@ function Constants = initializeAstronomicalConstants()
 %     OM_E uses 86160 s instead of the sidereal day 86164.1 s
 %     (relative error 5e-5).
 %
-%   See also initialiseAstronomicalConstants.
 
     % Units are km, kg, s, rad. Bstar is 1/Re and has std value 0.0002
     Constants.C = 299792458; % speed of light [m/s]
