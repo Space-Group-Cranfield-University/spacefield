@@ -6,7 +6,7 @@ function Phi = computeMixedPhaseFunction(alpha, TRG_DATA)
 %   Phi = computeMixedPhaseFunction(alpha, TRG_DATA)
 %
 %   Phi = rho_B [ k_m 2/(3 pi^2) ((pi - alpha) cos(alpha) + sin(alpha))
-%                 + (1 - k_m)/4 ]
+%                 + (1 - k_m)/(4 pi) ]
 %   (mixed diffuse-specular sphere). The model is meant to
 %   hold on average for man-made space objects.
 %
@@ -18,10 +18,17 @@ function Phi = computeMixedPhaseFunction(alpha, TRG_DATA)
 %   Outputs:
 %     Phi      - phase function value
 %
-%   Known issues:
-%     To check against Hejduk (2011): the usual specular-sphere term is
-%     (1 - k_m)/(4 pi); here it is (1 - k_m)/4,
-%     which makes targets brighter (by 0.8 mag at alpha = 0, k_m = 0.25).
+%   Notes:
+%     Both terms integrate to one over the sphere of directions, so the
+%     reflected fraction of the incident light is rho_B for every k_m.
+%
+%   History:
+%     2026-12-31: specular term (1 - k_m)/(4 pi); it was (1 - k_m)/4, which
+%     made targets 0.8 mag brighter at alpha = 0 for k_m = 0.25.
+%
+%   References:
+%     Diffuse and specular brightness models applied to LEO satellites
+%     (2026), arXiv 2603.21859, equations 6 to 8.
 %
 %   See also computeApparentMagnitude, computeTransmittedPower.
     arguments
@@ -32,7 +39,7 @@ function Phi = computeMixedPhaseFunction(alpha, TRG_DATA)
     rho     = TRG_DATA.rho_B;
     k       = TRG_DATA.k_m;
     K_1     = k * 2 / ( 3 * pi^2 );
-    K_2     = ( 1 - k ) / 4;
+    K_2     = ( 1 - k ) / ( 4 * pi );
     Phi     = rho * ...
             ( K_1 * ( ( pi - alpha ) .* cos(alpha) + sin(alpha) ) + K_2 );
 end

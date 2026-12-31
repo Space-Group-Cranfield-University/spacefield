@@ -15,6 +15,17 @@ classdef OpticsTest < matlab.unittest.TestCase
     end
 
     methods (Test)
+        function testPhaseFunctionConservesEnergy(testCase)
+            % Regression test. Fails if the light reflected over all
+            % directions is not the albedo times the incident light, for
+            % specular, mixed and diffuse spheres.
+            for k_m = [0 0.25 1]
+                data = struct("rho_B", 0.2, "k_m", k_m);
+                reflected = integral(@(a) computeMixedPhaseFunction(a, data) .* 2*pi .* sin(a), 0, pi);
+                testCase.verifyEqual(reflected, 0.2, "RelTol", 1e-8);
+            end
+        end
+
         function testMagnitudeFollowsInverseSquareLaw(testCase)
             % Fails if doubling the range does not add 5 log10(2) magnitudes.
             V1 = computeApparentMagnitude(1e6, 1, 0.3);
@@ -24,12 +35,11 @@ classdef OpticsTest < matlab.unittest.TestCase
 
         function testPhaseFunctionMatchesDocumentedEquation(testCase)
             % Fails if the phase function differs from the equation in its help
-            % text at alpha = 0 and pi (documents the current model, see its
-            % known issues).
+            % text at alpha = 0 and pi.
             T = getStandardTargetReflectivityData();
-            expected0 = T.rho_B * (T.k_m * 2/(3*pi) + (1 - T.k_m)/4);
+            expected0 = T.rho_B * (T.k_m * 2/(3*pi) + (1 - T.k_m)/(4*pi));
             testCase.verifyEqual(computeMixedPhaseFunction(0), expected0, "RelTol", 1e-14);
-            testCase.verifyEqual(computeMixedPhaseFunction(pi), T.rho_B * (1 - T.k_m)/4, "AbsTol", 1e-15);
+            testCase.verifyEqual(computeMixedPhaseFunction(pi), T.rho_B * (1 - T.k_m)/(4*pi), "AbsTol", 1e-15);
         end
 
         function testMagnitudeAndReceivedPowerAreConsistent(testCase)
