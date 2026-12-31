@@ -44,6 +44,24 @@ classdef ImportTest < matlab.unittest.TestCase
             testCase.verifyEqual(D{:, 2}, [1e-9; 2e-9; 3e-9], "RelTol", 1e-12);
         end
 
+        function testSamplesFillVolumeForUniformDensity(testCase)
+            % Regression test (densities were sampled as object counts).
+            % Fails if a uniform spatial density does not give positions
+            % uniform in volume: mean |sin(declination)| = 1/2, and mean
+            % radius (3/4)(r2^4 - r1^4)/(r2^3 - r1^3). Tolerance: 5 standard
+            % errors for 1e5 samples.
+            writeDistribution(testCase.folder, "h", 405:10:1995);
+            writeDistribution(testCase.folder, "dec", -87.5:5:87.5);
+            writeDistribution(testCase.folder, "size", [0.1 0.2]);
+            rng(1);
+            n = 1e5;
+            X = sampleTargetPopulationFromDistribution(n, ["h", "dec", "size"], testCase.folder, 6371);
+            r = vecnorm(X(:, 1:3), 2, 2);
+            r1 = 6771; r2 = 8371;
+            testCase.verifyEqual(mean(abs(X(:, 3)) ./ r), 0.5, "AbsTol", 5 * 0.289 / sqrt(n) + 1e-3); % 1e-3: 5 deg bins
+            testCase.verifyEqual(mean(r), 0.75 * (r2^4 - r1^4) / (r2^3 - r1^3), "AbsTol", 5 * 462 / sqrt(n));
+        end
+
         function testMasterCacheReloadsChangedFile(testCase)
             % Table cache. Fails if the cached tables differ from a direct
             % read, if a rewritten file is not read again, or if a missing
@@ -76,4 +94,13 @@ classdef ImportTest < matlab.unittest.TestCase
             testCase.verifyEqual(T.INCLINATION, 51.64, "AbsTol", 1e-12);
         end
     end
+end
+
+function writeDistribution(folder, name, x)
+% MASTER-like file with the same density in every bin.
+    fid = fopen(fullfile(folder, name + ".txt"), "w");
+    for k = 1:numel(x)
+        fprintf(fid, "  %f%s     %.4E 0.0000E+00      0      %.4E\n", x(k), repmat('         0', 1, 14), 1e-9, 1e-9);
+    end
+    fclose(fid);
 end

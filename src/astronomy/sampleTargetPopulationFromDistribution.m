@@ -21,6 +21,14 @@ function rTrgAugmentedMat = sampleTargetPopulationFromDistribution(nTrg, fileNam
 %     the global random stream. Used as the Monte Carlo target sample of the
 %     geometric coverage.
 %
+%     The altitude and declination files hold spatial densities [1/km^3]:
+%     each bin is weighted by its volume, proportional to r^2 and to
+%     cos(declination). Altitude and declination are sampled independently.
+%
+%   History:
+%     2026-12-31: volume weights added (densities were sampled as object
+%     counts, which placed too many targets at high declinations).
+%
 %   See also estimateGeometricCoverage, sampleTargetPopulationFromCelestrak.
     arguments
         nTrg
@@ -29,7 +37,10 @@ function rTrgAugmentedMat = sampleTargetPopulationFromDistribution(nTrg, fileNam
         R_E = initializeAstronomicalConstants().R_E
     end
     [AltitudeData, DeclinationData, SizeData] = loadMasterDistributions(fileNames, dataFolder);
+    % Spatial density times bin volume = number of objects per bin.
+    AltitudeData{:,2} = AltitudeData{:,2} .* (R_E + AltitudeData{:,1}).^2;
     AltitudeData{:,2} = AltitudeData{:,2}/sum(AltitudeData{:,2});
+    DeclinationData{:,2} = DeclinationData{:,2} .* cosd(DeclinationData{:,1});
     DeclinationData{:,2} = DeclinationData{:,2}/sum(DeclinationData{:,2});
     SizeData{:,2} = SizeData{:,2}/(sum(SizeData{:,2})); 
     sizeSample = randsample(SizeData{:,1}, nTrg, true, SizeData{:,2});
