@@ -67,6 +67,40 @@ classdef UnscentedFilterTest < matlab.unittest.TestCase
             testCase.verifyEqual(Ppred, expected, "AbsTol", 1e-9);
         end
 
+        function testAngleInnovationIsWrapped(testCase)
+            % Fails if an azimuth measurement just across 180 deg changes the
+            % estimate differently from the same geometry rotated by 90 deg,
+            % where no wrapping occurs.
+            A = UnscentedFilterTest.transitionMatrix(testCase.dt_s);
+            azimuth = @(x) atan2(x(2), x(1));
+            quarterTurn = blkdiag([0 -1 0; 1 0 0; 0 0 1], [0 -1 0; 1 0 0; 0 0 1]);
+            x0 = [-7000; 0.05; 100; 0; 0; 1];
+            shift_rad = -2e-4;  % the measurement crosses to -pi
+            R = 1e-8;
+            y = azimuth(A * x0) - shift_rad - 2*pi;
+            [xWrapped, PWrapped] = stepUKF(testCase.dt_s, x0, testCase.P0, y, @(x) A * x, azimuth, R, 1, getStandardScaleMatrix, true);
+            xTurned = quarterTurn * x0;
+            [xFree, PFree] = stepUKF(testCase.dt_s, xTurned, testCase.P0, azimuth(A * xTurned) - shift_rad, @(x) A * x, azimuth, R, 1, getStandardScaleMatrix, true);
+            testCase.verifyEqual(quarterTurn * xWrapped, xFree, "AbsTol", 1e-6);
+            testCase.verifyEqual(quarterTurn * PWrapped * quarterTurn', PFree, "AbsTol", 1e-6);
+            testCase.verifyGreaterThan(norm(xWrapped - A * x0), 0.1, "the measurement does not change the estimate");
+        end
+
+        function testFilterUsesJ2ForUnseenTargets(testCase)
+            % Fails if the prediction of a target without measurements leaves
+            % out J2: after 30 min two-body motion is about 10 km off.
+            C = initializeAstronomicalConstants();
+            TRG.xMatEst = [convertKepToCart([7171; 1e-3; 1.2; 0.3; 0.2; 0.1], C.MU_E)'; zeros(60, 6)];
+            TRG.P = repmat(testCase.P0, 1, 1, 61);
+            for k = 2:61
+                TRG = estimateTargetState(testCase.dt_s, k, 1, TRG, [], [], []);
+            end
+            acceleration = buildAccelerationModel(struct("Model", "J2"), C);
+            [~, truth] = ode45(@(~, x) [x(4:6); acceleration(x)], [0 1800], TRG.xMatEst(1, :)', odeset("RelTol", 1e-12, "AbsTol", 1e-12));
+            % The unscented mean differs from the propagated mean by the curvature of the orbit (metres for 1 km, 1 m/s).
+            testCase.verifyLessThan(norm(TRG.xMatEst(61, 1:3) - truth(end, 1:3)), 0.1);
+        end
+
         function testUpdateMatchesKalmanFilterWithMeasurementNoise(testCase)
             % Fails if a UKF step with a linear position measurement and
             % noise covariance R differs from the Kalman filter (known issue

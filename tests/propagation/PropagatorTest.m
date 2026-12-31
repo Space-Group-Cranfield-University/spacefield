@@ -16,6 +16,23 @@ classdef PropagatorTest < matlab.unittest.TestCase
     end
 
     methods (Test)
+        function testStepJ2MatchesNumericalIntegration(testCase)
+            % Fails if 180 steps of 30 s with J2 differ from a tight ode45
+            % integration of the same force model by more than 3 m, for two
+            % states given together.
+            C = initializeAstronomicalConstants();
+            x0 = [convertKepToCart([6771; 1e-3; 0.9; 0.3; 0.2; 0.1], C.MU_E), convertKepToCart([7671; 1e-2; 1.7; 2; 1; 3], C.MU_E)];
+            x = x0;
+            for k = 1:180
+                x = stepJ2(x, 30, C);
+            end
+            acceleration = buildAccelerationModel(struct("Model", "J2"), C);
+            for k = 1:2
+                [~, reference] = ode45(@(~, s) [s(4:6); acceleration(s)], [0 5400], x0(:, k), odeset("RelTol", 1e-12, "AbsTol", 1e-12));
+                testCase.verifyLessThan(norm(x(1:3, k) - reference(end, 1:3)'), 3e-3); % 1.6 m at 400 km altitude
+            end
+        end
+
         function testPropagateKeplerianMatchesOde45(testCase)
             % Fails if the analytic propagation differs from numerical two-body integration.
             mu = testCase.C.MU_E;
