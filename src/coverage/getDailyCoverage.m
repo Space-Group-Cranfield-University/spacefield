@@ -6,7 +6,8 @@ function [meanCoverage, varCoverage, dailyCoverageVec] = getDailyCoverage(timeVe
 %
 %   Propagates OBS if it has no .xMat (propagateConstellation for optical
 %   sensors, propagateGroundNetwork for radar) and computes
-%   estimateGeometricCoverage at every step with a fixed Sun direction.
+%   estimateGeometricCoverage at every step with a fixed Sun direction. An
+%   empty struct array (no observers left) has zero coverage.
 %
 %   Inputs:
 %     timeVecDay - (1,N) times [s]
@@ -28,6 +29,12 @@ function [meanCoverage, varCoverage, dailyCoverageVec] = getDailyCoverage(timeVe
         nFold = 1
         nSamples = 1e4
         verbose = false
+    end
+    if isstruct(OBS) && isempty(OBS)
+        meanCoverage = 0;
+        varCoverage = 0;
+        dailyCoverageVec = zeros(1, size(timeVecDay, 2));
+        return
     end
     validateObservers(OBS, [], "SensorParameters");
     if ~isfield(OBS, "xMat") && OBS(1).SensorParameters.sensorType == "optical"

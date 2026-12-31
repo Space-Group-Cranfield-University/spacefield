@@ -13,6 +13,7 @@ The example folder also contains the scripts necessary to replicate the 2025 con
 2. Extract the ZIP file content.
 3. Open MATLAB and select the local folder as the main path of the workspace.
 4. Add the path to MATLAB, for instance using <kbd>addpath(genpath("spacefield-main"))</kbd> at the beginning of your script.
+5. Only for random or optimised ground-station networks (<kbd>getRandomGroundLocations</kbd>, <kbd>searchOptimalRadarNetwork</kbd>): download [landmask](https://www.mathworks.com/matlabcentral/fileexchange/48661-landmask) from MATLAB File Exchange and add it to the path.
 
 # Simulating a network
 Call <kbd>setupSpacefield</kbd> once, then:
@@ -24,7 +25,7 @@ Call <kbd>setupSpacefield</kbd> once, then:
 | Simulation | <kbd>HISTORY = simulateNetwork(timeVec, OBS, TRG, dirSunMat, OPTIONS)</kbd>: visibility, pointing and estimates at every step |
 | Metrics | <kbd>METRICS = computeSimulationMetrics(HISTORY)</kbd>: tracks, completeness, estimation errors |
 
-The fields of the observer and target structs are listed in the help of <kbd>validateObservers</kbd> and <kbd>validateTargets</kbd>. <kbd>fullDynamicSimulation</kbd> runs both steps in one call.
+A complete example is in <kbd>examples/quickStart.m</kbd>, and the user guide and API reference are built from the <kbd>docs</kbd> folder. The fields of the observer and target structs are listed in the help of <kbd>validateObservers</kbd> and <kbd>validateTargets</kbd>. <kbd>fullDynamicSimulation</kbd> runs both steps in one call.
 
 # Citing the library
 

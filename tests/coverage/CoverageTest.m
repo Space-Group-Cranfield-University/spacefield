@@ -21,6 +21,14 @@ classdef CoverageTest < matlab.unittest.TestCase
     end
 
     methods (Test)
+        function testDailyCoverageWithoutObservers(testCase)
+            % Fails if removing every observer raises an error or gives a coverage other than 0.
+            OBS = initializeWalkerConstellation();
+            OBS(:) = [];
+            [meanCoverage, varCoverage, coverageVec] = getDailyCoverage([0 60 120], OBS);
+            testCase.verifyEqual([meanCoverage, varCoverage, coverageVec], zeros(1, 5));
+        end
+
         function testEclipseIsCylindricalShadow(testCase)
             % Fails if points behind the Earth inside or outside the shadow
             % cylinder, or on the day side, are classified wrongly.

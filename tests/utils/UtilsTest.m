@@ -10,6 +10,19 @@ classdef UtilsTest < matlab.unittest.TestCase
     end
 
     methods (Test)
+        function testEveryFunctionHasHelp(testCase)
+            % Fails if a library function has no help text after its signature.
+            root = fileparts(which("setupSpacefield"));
+            files = [dir(fullfile(root, "src", "**", "*.m")); dir(fullfile(root, "utils", "*.m"))];
+            files = files(~contains({files.folder}, "_depr"));
+            testCase.assertGreaterThan(numel(files), 100);
+            for k = 1:numel(files)
+                lines = readlines(fullfile(files(k).folder, files(k).name));
+                lastOfSignature = find(~endsWith(strtrim(lines), "..."), 1);
+                testCase.verifyTrue(startsWith(strtrim(lines(lastOfSignature + 1)), "%"), files(k).name + " has no help text");
+            end
+        end
+
         function testRodriguesQuarterTurn(testCase)
             % Fails if x rotated by +90 deg about z is not y.
             testCase.verifyEqual(applyRodriguezFormula([1; 0; 0], [0; 0; 1], pi/2), [0; 1; 0], "AbsTol", 1e-15);
