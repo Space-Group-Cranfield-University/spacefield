@@ -2,7 +2,7 @@ function a = buildAccelerationModel(Forces, CONST)
 % BUILDACCELERATIONMODEL Function handle for the total acceleration on a target.
 %
 %   a = buildAccelerationModel() returns two-body + J2 + drag (B = 0.01
-%   m^2/kg, NRLMSISE-00).
+%   m^2/kg, NRLMSISE-00 interpolated from a table).
 %   a = buildAccelerationModel(Forces, CONST) builds the model from Forces.
 %
 %   Inputs:
@@ -11,7 +11,8 @@ function a = buildAccelerationModel(Forces, CONST)
 %                              two-body gravity: "J2", "atmospheric-drag"
 %                              (other values are silently ignored)
 %              .B            - ballistic coefficient [m^2/kg] (for drag)
-%              .densityModel - optional, default "NRLMSIS-00"
+%              .densityModel - optional, default "NRLMSIS-00-table"
+%                              (see getAtmosphericDensity)
 %     CONST  - constants structure
 %
 %   Outputs:
@@ -20,11 +21,11 @@ function a = buildAccelerationModel(Forces, CONST)
 %
 %   See also propagateTargetPopulation, getKeplerianAcceleration.
     arguments
-        Forces = struct("Model", ["J2", "atmospheric-drag"], "B", 0.01, "densityModel", "NRLMSIS-00")
+        Forces = struct("Model", ["J2", "atmospheric-drag"], "B", 0.01, "densityModel", "NRLMSIS-00-table")
         CONST = initializeAstronomicalConstants()
     end
     if ~isfield(Forces, "densityModel")
-        Forces.densityModel = "NRLMSIS-00";
+        Forces.densityModel = "NRLMSIS-00-table";
     end
     a = @(x) getKeplerianAcceleration(x, CONST);
     if isfield(Forces, "Model")

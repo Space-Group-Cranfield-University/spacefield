@@ -20,23 +20,29 @@ function ObsTrgCrossVisibilityMat = fullObsTrgVisibilityTest...
 %   History:
 %     Until 2026-12-30 the last sensor of an observer overwrote the result of
 %     the others; now any sensor makes the target visible.
+%     2026-12-31: all targets tested at once (same results).
 %
-%   See also isTargetVisibleToObserver_FOV, getPointingDirectionInECI.
+%   See also isTargetVisibleToObserver_FOV, computeVisibilityMatrixFOR,
+%   getPointingDirectionInECI.
     dirSun = dirSunMat(timestep, :)';
     ObsTrgCrossVisibilityMat = zeros(size(OBS, 2), size(TRG, 2));
-    for j = 1:size(TRG, 2)
-        rTrg = TRG(j).xMat(timestep, 1:3)';
-        D_t = TRG(j).D_t;
-        for k = 1:size(OBS, 2)
-            rObs = OBS(k).xMat(timestep, 1:3)';
-            dirPointing = getPointingDirectionInECI(OBS(k), timestep);
-            for m = 1:size(OBS(k).SensorParameters, 2)
-                if isTargetVisibleToObserver_FOV...
-                        (rTrg, rObs, dirPointing, dirSun, D_t, ...
-                        OBS(k).SensorParameters(m))
-                    ObsTrgCrossVisibilityMat(k, j) = 1;
-                    break
-                end
+    rTrgMat = getTargetPositionMatrix(TRG, timestep);
+    D_t = [TRG.D_t]';
+    for k = 1:size(OBS, 2)
+        rObs = OBS(k).xMat(timestep, 1:3);
+        dirPointing = getPointingDirectionInECI(OBS(k), timestep);
+        dr = rTrgMat - rObs;
+        distance = vecnorm(dr, 2, 2);
+        for m = 1:size(OBS(k).SensorParameters, 2)
+            SP = OBS(k).SensorParameters(m);
+            if ~isfield(SP, "pointingDirBody")
+                SP.pointingDirBody = [0 0]';
+            end
+            boresight = getCompletePointingDirection(dirPointing, SP.pointingDirBody);
+            inFOV = find(acos(dr * boresight ./ distance) < SP.halfFOV);
+            if ~isempty(inFOV)
+                isVisible = computeVisibilityMatrixFOR(rTrgMat(inFOV, :), rObs, dirSun, D_t(inFOV), SP);
+                ObsTrgCrossVisibilityMat(k, inFOV(isVisible)) = 1;
             end
         end
     end

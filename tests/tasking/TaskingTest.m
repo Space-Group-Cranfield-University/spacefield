@@ -99,6 +99,36 @@ classdef TaskingTest < matlab.unittest.TestCase
             testCase.verifyEqual(vis, [1 0]);
         end
 
+        function testVisibilityMatrixMatchesTargetByTargetReference(testCase)
+            % Fails if fullObsTrgVisibilityTest differs from testing every
+            % observer-target pair with isTargetVisibleToObserver_FOV,
+            % for optical and radar sensors.
+            timeVec = 0:60:120;
+            sensors = {getReducedSensorParameters(deg2rad(160)), getReducedSensorParameters(deg2rad(160), "radar", "tracking")};
+            sun = repmat(testCase.dirSun', 3, 1);
+            nSeen = 0;
+            for c = 1:10
+                rng(c);
+                OBS = setConstellationSensors(propagateConstellation(timeVec, initializeWalkerConstellation()), sensors{1 + mod(c, 2)});
+                OBS = setInitialPointingDirections(timeVec, OBS, [2*pi*rand; rand - 0.5]);
+                TRG = repmat(struct("xMat", zeros(3, 6), "D_t", 1), 1, 120);
+                for k = 1:120
+                    TRG(k).xMat(2, 1:3) = 1.05*OBS(mod(k, 20) + 1).xMat(2, 1:3) + 300*randn(1, 3);
+                    TRG(k).D_t = rand + 0.1;
+                end
+                expected = zeros(numel(OBS), 120);
+                for i = 1:numel(OBS)
+                    for k = 1:120
+                        expected(i, k) = isTargetVisibleToObserver_FOV(TRG(k).xMat(2, 1:3)', OBS(i).xMat(2, 1:3)', ...
+                            getPointingDirectionInECI(OBS(i), 2), testCase.dirSun, TRG(k).D_t, OBS(i).SensorParameters);
+                    end
+                end
+                testCase.verifyEqual(fullObsTrgVisibilityTest(2, OBS, TRG, sun), expected);
+                nSeen = nSeen + nnz(expected);
+            end
+            testCase.verifyGreaterThan(nSeen, 100, "too few visible targets for a meaningful comparison");
+        end
+
         function testUnknownTaskingStrategyErrors(testCase)
             % Fails if a misspelt tasking strategy is accepted silently
             % (regression test: sensors keep their previous pointing).

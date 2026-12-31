@@ -106,6 +106,21 @@ classdef ForceModelTest < matlab.unittest.TestCase
                 "spacefield:propagation:outsideTroposphere");
         end
 
+        function testDensityTableMatchesModel(testCase)
+            % Fails if the interpolated density differs from NRLMSISE-00 by
+            % more than 1e-5 between 200 and 800 km, or above 800 km.
+            % Tolerance: about 3 times the error of the 2 km x 1 deg grid.
+            testCase.assumeNotEmpty(which("atmosnrlmsise00"), "Aerospace Toolbox not available");
+            R = testCase.C.R_E;
+            for h_km = [201.3 333.3 517.9 799.1 801]
+                for latitude_deg = [-88.7 -31.4 0.3 63.6]
+                    x = (R + h_km) * [cosd(latitude_deg); 0; sind(latitude_deg)];
+                    testCase.verifyEqual(getAtmosphericDensity(x, "NRLMSIS-00-table"), ...
+                        getAtmosphericDensity(x, "NRLMSIS-00"), "RelTol", 1e-5);
+                end
+            end
+        end
+
         function testDensityLeavesWarningsOn(testCase)
             % Fails if getAtmosphericDensity changes the global warning state.
             before = warning;

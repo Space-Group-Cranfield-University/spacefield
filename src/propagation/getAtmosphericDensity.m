@@ -7,6 +7,8 @@ function rho = getAtmosphericDensity(x, densityModel, CONST)
 %   Inputs:
 %     x            - (6,1) or (3,1) ECI state; only x(1:3) = r [km] is used
 %     densityModel - "NRLMSIS-00" (default, needs Aerospace Toolbox),
+%                    "NRLMSIS-00-table" (same model interpolated from
+%                    getAtmosphericDensityTable, much faster),
 %                    "ISA", "USStandard", or any other value for a simple
 %                    exponential model rho = RHO_0 exp(-h / H_ATM)
 %     CONST        - constants structure; uses R_E, RHO_0, H_ATM
@@ -30,7 +32,7 @@ function rho = getAtmosphericDensity(x, densityModel, CONST)
 %     and restored afterwards (the function used to turn off all warnings
 %     for the whole MATLAB session).
 %
-%   See also getPerturbationDrag, atmosnrlmsise00.
+%   See also getPerturbationDrag, getAtmosphericDensityTable, atmosnrlmsise00.
     % NRLMSIS-00 requires the Aerospace Toolbox
     arguments
         x
@@ -44,11 +46,14 @@ function rho = getAtmosphericDensity(x, densityModel, CONST)
         case "USStandard"
             h_m = troposphereAltitude_m(x, CONST);
             rho = 1.225 * (1 - 0.0000225577 * h_m)^4.2561;
-        case "NRLMSIS-00"
+        case {"NRLMSIS-00", "NRLMSIS-00-table"}
             rNorm = norm(x(1:3));
             h = rNorm - CONST.R_E;
             lat = asin(x(3) / rNorm);
-            if h < 800
+            if h < 800 && h >= 80 && densityModel == "NRLMSIS-00-table"
+                densityTable = getAtmosphericDensityTable();
+                rho = exp(densityTable(h, rad2deg(lat)));
+            elseif h < 800
                 % atmosnrlmsise00 warns about default solar activity at every
                 % call: silence warnings here only and restore them on exit.
                 warningState = warning('off', 'all');

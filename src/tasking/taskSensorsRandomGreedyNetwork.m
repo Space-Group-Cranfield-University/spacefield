@@ -10,6 +10,7 @@ function OBS = taskSensorsRandomGreedyNetwork...
 %     Ignores OPTIONS.lowPower (no idling in eclipse). Used only with
 %     optimizeForCompleteNetwork = 1.
 %
+    rTrgMat = getTargetPositionMatrix(TRG, timestep);
     bestObservedTargets = 0;
     bestPointingDirSet = zeros(3, size(OBS, 2));
     bestAzElSet = zeros(2, size(OBS, 2));
@@ -39,7 +40,7 @@ function OBS = taskSensorsRandomGreedyNetwork...
             [~, ~, taggedTargets, targetWeights] = ...
                 countTaskingVisibilityOverTargetPopulation...
                 (timestep, OBS(k), TRG, prevObsTrgCrossVisibilityMat(k, :), ...
-                dirSun, OPTIONS);
+                dirSun, OPTIONS, rTrgMat);
             observedTargetTemp = observedTargetVec(taggedTargets);
             observedTargetTemp(observedTargetTemp < 2) = targetWeights;
             observedTargetVec(taggedTargets) = observedTargetTemp;

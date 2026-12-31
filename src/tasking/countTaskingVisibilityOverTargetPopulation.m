@@ -1,7 +1,7 @@
 function [nObservedTargets, nWeightedTargets, taggedTargets, targetWeights] = ...
                 countTaskingVisibilityOverTargetPopulation...
                 (timestep, OBS, TRG, prevObsTrgCrossVisibilityVec, dirSun, ...
-                OPTIONS)
+                OPTIONS, rTrgMat)
 % COUNTTASKINGVISIBILITYOVERTARGETPOPULATION Score one pointing of one sensor.
 %
 %   [nObserved, nWeighted, tagged, weights] = countTaskingVisibilityOverTargetPopulation(
@@ -11,6 +11,9 @@ function [nObservedTargets, nWeightedTargets, taggedTargets, targetWeights] = ..
 %   OPTIONS.valueOfPreviouslyObserved. With OPTIONS.isTargetStateUncertain,
 %   optical sensors see target positions perturbed by Gaussian noise of
 %   OPTIONS.positionError [km] per axis.
+%   [...] = countTaskingVisibilityOverTargetPopulation(..., OPTIONS, rTrgMat)
+%   uses the given true target positions instead of reading them from TRG
+%   (faster when many pointings are scored at the same step).
 %
 %   Inputs:
 %     timestep          - (1,1) time-step index
@@ -19,6 +22,8 @@ function [nObservedTargets, nWeightedTargets, taggedTargets, targetWeights] = ..
 %     prevVisibilityVec - (1,M) visibility of this observer at the previous step
 %     dirSun            - (3,1) unit Sun direction in ECI
 %     OPTIONS           - greedy options (getStandardGreedyOptions)
+%     rTrgMat           - (M,3) target ECI positions at `timestep` [km],
+%                         optional (getTargetPositionMatrix)
 %
 %   Outputs:
 %     nObserved - number of visible targets
@@ -48,9 +53,8 @@ function [nObservedTargets, nWeightedTargets, taggedTargets, targetWeights] = ..
     isUncertain = OPTIONS.isTargetStateUncertain && ~(SP.sensorType == "radar");
     nTrg = size(TRG, 2);
     rObs = OBS.xMat(timestep, 1:3)';
-    rTrgMat = zeros(nTrg, 3);
-    for k = 1:nTrg
-        rTrgMat(k, :) = TRG(k).xMat(timestep, 1:3);
+    if nargin < 7
+        rTrgMat = getTargetPositionMatrix(TRG, timestep);
     end
     if isUncertain
         rTrgMat = rTrgMat + randn(3, nTrg)' * OPTIONS.positionError;

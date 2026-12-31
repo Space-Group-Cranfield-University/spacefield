@@ -13,6 +13,7 @@ function OBS = taskSensorsRandomGreedySingleSensor...
 %     OBS - observers with .pointingMat and .pointingAzElMat at `timestep`
 %
 
+    rTrgMat = getTargetPositionMatrix(TRG, timestep);
     for k = 1:size(OBS, 2)
         if max(size(OBS(k).SensorParameters)) > 1
             error("Tasking strategy supports only one sensor per satellite.")
@@ -48,7 +49,7 @@ function OBS = taskSensorsRandomGreedySingleSensor...
                 [~, nWeightedTargets, ~] = ...
                     countTaskingVisibilityOverTargetPopulation...
                     (timestep, OBS(k), TRG, prevObsTrgCrossVisibilityMat(k, :), ...
-                    dirSun, OPTIONS);
+                    dirSun, OPTIONS, rTrgMat);
                 % We select the pointing direction that maximizes the number of
                 % observed targets for the single sensor, weighted over target
                 % priority (targets observed at a previous time step have a
